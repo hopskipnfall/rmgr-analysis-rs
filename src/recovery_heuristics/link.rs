@@ -1,7 +1,7 @@
 //! Link's Spin Attack.
 
 use super::common::*;
-use super::frames::{advance, fall, search_delays, Air, Fall};
+use super::frames::{advance, search_delays, Air, Helpless};
 
 struct Attr {
     gravity: f64,
@@ -86,26 +86,17 @@ fn simulate_up_b(mut m: Motion, target_lr: f64, attr: &Attr) -> Option<Outcome> 
             return Some(outcome);
         }
     }
-    let helpless = fall(
-        m,
-        MAX_HELPLESS_FRAMES,
-        attr.gravity,
-        TVEL_BASE,
-        |vx| {
-            clamp_air_vel_x(
-                vx,
-                stick_x,
-                AIR_ACCEL * attr.fallspecial_drift,
-                AIR_SPEED_MAX_X,
-            )
-        },
-        &HULL_MEDIUM,
-        check,
-    );
-    match helpless {
-        Fall::Reached(outcome) => Some(outcome),
-        _ => None,
-    }
+    let helpless = Helpless {
+        gravity: attr.gravity,
+        tvel: TVEL_BASE,
+        accel: AIR_ACCEL,
+        cap: AIR_SPEED_MAX_X * attr.fallspecial_drift,
+        // Link has no air friction.
+        friction: 0.0,
+        cliffcatch_y: CLIFFCATCH_Y,
+        hull: &HULL_MEDIUM,
+    };
+    helpless.reaches(m, stick_x, check)
 }
 
 pub(super) fn recovery_outcomes(start: Motion, jumps: u8, jp: bool) -> RecoveryOutcomes {
