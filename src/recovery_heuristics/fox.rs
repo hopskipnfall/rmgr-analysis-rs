@@ -3,7 +3,7 @@
 use std::f64::consts::PI;
 
 use super::common::*;
-use super::frames::{advance, fall, search_delays, Air, Fall};
+use super::frames::{advance, search_delays, Air, Fall, Helpless};
 use crate::js::{atan2, cos, hypot, sin};
 
 const GRAVITY: f64 = 4.0;
@@ -21,6 +21,7 @@ const TRAVEL_TIME: u32 = 30;
 const DECELERATE_DELAY: u32 = 2;
 const DECELERATE_VEL: f64 = 3.03571438789;
 const AIR_FRICTION: f64 = 0.3;
+const FALLSPECIAL_DRIFT: f64 = 1.0;
 // Jump formula constants (`209_FoxMain.c`).
 const JUMP_HEIGHT_MUL: f64 = 1.0;
 const JUMP_HEIGHT_BASE: f64 = 23.0;
@@ -52,7 +53,8 @@ fn simulate_hold(mut m: Motion) -> Fall {
     Fall::Alive(m)
 }
 
-fn simulate_dash(x0: f64, y0: f64, angle: f64) -> Option<Outcome> {
+fn simulate_dash(x0: f64, y0: f64, angle: f64) -> RecoveryOutcomes {
+    let mut reached = RecoveryOutcomes::default();
     // `FTFOX_FIREFOX_BOUND_ANGLE` (`ftfoxspecialhi.c`): a wall or ceiling hit within 20 degrees
     // of tangent turns the dash along the surface, at the same speed.
     let slide_angle_cos = cos((110.0 * PI) / 180.0);
@@ -70,7 +72,8 @@ fn simulate_dash(x0: f64, y0: f64, angle: f64) -> Option<Outcome> {
         }
         let (outcome, normal) = advance(&mut m, &HULL_MEDIUM, check);
         if outcome.is_some() {
-            return outcome;
+            reached.record(outcome);
+            return reached;
         }
         if let Some((nx, ny)) = normal {
             let speed = hypot(m.vx, m.vy);
@@ -91,22 +94,27 @@ fn simulate_dash(x0: f64, y0: f64, angle: f64) -> Option<Outcome> {
             }
         }
         if m.y < DEATH_Y {
-            return None;
+            return reached;
         }
     }
-    let helpless = fall(
-        m,
-        MAX_HELPLESS_FRAMES,
-        GRAVITY,
-        TVEL_BASE,
-        |vx| apply_friction(vx, AIR_FRICTION),
-        &HULL_MEDIUM,
-        check,
-    );
-    match helpless {
-        Fall::Reached(outcome) => Some(outcome),
-        _ => None,
+    // The end animation drifts like the helpless fall, and the dash leaves less speed than either
+    // cap, so one steered fall covers both.
+    let helpless = Helpless {
+        gravity: GRAVITY,
+        tvel: TVEL_BASE,
+        accel: AIR_ACCEL,
+        cap: AIR_SPEED_MAX_X * FALLSPECIAL_DRIFT,
+        friction: AIR_FRICTION,
+        cliffcatch_y: CLIFFCATCH_Y,
+        hull: &HULL_MEDIUM,
+    };
+    for stick_x in HELPLESS_STICKS {
+        if reached.can_reach_ledge && reached.can_reach_stage {
+            break;
+        }
+        reached.record(helpless.reaches(m, stick_x, check));
     }
+    reached
 }
 
 /// Every dash angle after pressing up-B at `m`.
@@ -122,7 +130,9 @@ fn try_activation(outcomes: &mut RecoveryOutcomes, m: Motion) {
             break;
         }
         let angle = (2.0 * PI * f64::from(i)) / f64::from(ANGLE_STEPS);
-        found.record(simulate_dash(held.x, held.y, angle));
+        let dash = simulate_dash(held.x, held.y, angle);
+        found.can_reach_ledge |= dash.can_reach_ledge;
+        found.can_reach_stage |= dash.can_reach_stage;
     }
     outcomes.can_reach_ledge |= found.can_reach_ledge;
     outcomes.can_reach_stage |= found.can_reach_stage;

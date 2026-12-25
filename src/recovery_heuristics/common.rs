@@ -27,6 +27,8 @@ pub(super) const HULL_SURFACE_EPS: f64 = 1e-3;
 
 pub(super) const STICK_TOWARD: f64 = 80.0;
 pub(super) const MAX_HELPLESS_FRAMES: u32 = 400;
+/// Sticks tried for a whole helpless fall by the moves whose search has no drift direction.
+pub(super) const HELPLESS_STICKS: [f64; 3] = [STICK_TOWARD, -STICK_TOWARD, 0.0];
 
 #[derive(Debug, Clone, Copy)]
 pub(super) struct Point {
