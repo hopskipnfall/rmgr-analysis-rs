@@ -9,6 +9,7 @@ mod character_specials;
 mod combo_meter;
 mod controller_input;
 mod desync_heuristic;
+mod di;
 #[allow(dead_code)] // until every module is ported
 mod game;
 #[allow(dead_code, unused_imports)] // until every module is ported
@@ -37,6 +38,7 @@ pub use action_states::DeathDirection;
 pub use analysis_version::ANALYSIS_VERSION;
 pub use combo_meter::improve_combo_meter;
 pub use desync_heuristic::DesyncSignal;
+pub use di::{DICardinalDirection, DIRelativeDirection};
 pub use game::Game;
 pub use match_details::{describe_match, MatchDetails, MatchPlayer};
 pub use match_format::{format_for, MatchFormat, RomRegion, Rules};

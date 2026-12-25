@@ -23,6 +23,14 @@ pub use crate::desync_heuristic::{
     assess_desync, can_assess_desync, is_vanilla_smash64, DesyncAssessment, DesyncSignal,
     DesyncVerdict, DESYNC_MIN_FRAMES,
 };
+pub use crate::di::{
+    calculate_di_frames, calculate_hit_di, calculate_hitlag_frames, check_di_activation,
+    classify_di_cardinal, classify_di_relative, di_stick_displacement_factor,
+    extract_all_hits_with_di, DICardinalDirection, DIDisplacement, DIInputUnavailable, DIPosition,
+    DIRelativeDirection, DISingleStickInput, DITheoreticalDisplacement, GameRegionVersion,
+    HitDIResult, HitlagOptions, HitlagTargetState, DI_DEADZONE_STICK, DI_MIN_MAGNITUDE,
+    DI_STICK_MAX,
+};
 pub use crate::match_format::{
     format_for, recorded_rules, replay_format, rom_region, MatchFormat, RomRegion, Rules,
 };
