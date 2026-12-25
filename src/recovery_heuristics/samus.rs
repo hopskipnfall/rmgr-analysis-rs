@@ -1,19 +1,24 @@
 //! Samus's Screw Attack.
 
 use super::common::*;
-use super::frames::{advance, fall, search_delays, Air, Fall};
+use super::frames::{advance, search_delays, Air, Helpless};
 
 const GRAVITY: f64 = 1.9;
 const TVEL_BASE: f64 = 42.0;
 const AIR_ACCEL: f64 = 0.03;
 const AIR_SPEED_MAX_X: f64 = 28.0;
+const AIR_FRICTION: f64 = 0.3;
 const CLIFFCATCH_X: f64 = 440.0;
 const CLIFFCATCH_Y: f64 = 550.0;
 const SCREWATTACK_VEL_Y_BASE: f64 = 62.0;
+/// Passed to `ftPhysicsClampAirVelXStickRange` as the acceleration per unit of stick, not as a
+/// multiplier on `AIR_ACCEL`.
 const SCREWATTACK_DRIFT_MUL: f64 = 0.5;
 const SCREWATTACK_DRIFT_CLAMP: f64 = 20.0;
 const FALLSPECIAL_DRIFT: f64 = 0.66;
-const MOVE_DURATION_FRAMES: u32 = 32;
+/// The 48-frame animation (`1098_FTSamusAnimScrewAttackAir.c`) changes status before its last
+/// physics step.
+const MOVE_DURATION_FRAMES: u32 = 47;
 /// The launch overwrites `vy`, so waiting can keep height that pressing at once would discard.
 const MAX_DELAY_FRAMES: u32 = 90;
 // Jump formula constants (`217_SamusMain.c`).
@@ -35,27 +40,23 @@ fn simulate_screw_attack(mut m: Motion, target_lr: f64) -> Option<Outcome> {
         m.vx = clamp_air_vel_x(
             m.vx,
             stick_x,
-            AIR_ACCEL * SCREWATTACK_DRIFT_MUL,
+            SCREWATTACK_DRIFT_MUL,
             SCREWATTACK_DRIFT_CLAMP,
         );
         if let (Some(outcome), _) = advance(&mut m, &HULL_HEAVY, check) {
             return Some(outcome);
         }
     }
-    let helpless = fall(
-        m,
-        MAX_HELPLESS_FRAMES,
-        GRAVITY,
-        TVEL_BASE,
-        // The helpless fall's speed cap is the terminal velocity.
-        |vx| clamp_air_vel_x(vx, stick_x, AIR_ACCEL * FALLSPECIAL_DRIFT, TVEL_BASE),
-        &HULL_HEAVY,
-        check,
-    );
-    match helpless {
-        Fall::Reached(outcome) => Some(outcome),
-        _ => None,
-    }
+    let helpless = Helpless {
+        gravity: GRAVITY,
+        tvel: TVEL_BASE,
+        accel: AIR_ACCEL,
+        cap: AIR_SPEED_MAX_X * FALLSPECIAL_DRIFT,
+        friction: AIR_FRICTION,
+        cliffcatch_y: CLIFFCATCH_Y,
+        hull: &HULL_HEAVY,
+    };
+    helpless.reaches(m, stick_x, check)
 }
 
 pub(super) fn recovery_outcomes(start: Motion, jumps: u8) -> RecoveryOutcomes {

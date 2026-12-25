@@ -456,20 +456,21 @@ impl Search {
             return;
         }
 
-        // The earliest exit from a missed PK Thunder, drifting either way.
-        self.missed_pkt1(max_k, 0, target_lr);
-        if self.tally.done() {
-            return;
-        }
-        self.missed_pkt1(max_k, 0, -target_lr);
-        if self.tally.done() {
-            return;
+        // Missed PK Thunder exits, the earliest and thunder expiry, drifting either way.
+        for hit_h in [0, PKT1_LIFETIME] {
+            for lr in [target_lr, -target_lr] {
+                self.missed_pkt1(max_k, hit_h, lr);
+                if self.tally.done() {
+                    return;
+                }
+            }
         }
 
         let min_hit_k = PKT_START_FRAMES + PKT_JIBAKU_DELAY;
         if max_k < min_hit_k {
             return;
         }
+        let last_hit_k = max_k.min(PKT_START_FRAMES + PKT1_LIFETIME);
 
         let hit_y_min = self.hold.y[min_hit_k];
         let (after_target_y, after_target_x) = target(self.tally.ledge);
@@ -485,8 +486,8 @@ impl Search {
         }
 
         // Ness's `x` is monotone over the Hold, so its ends bound it.
-        let nx_lo = self.hold.x[min_hit_k].min(self.hold.x[max_k]);
-        let nx_hi = self.hold.x[min_hit_k].max(self.hold.x[max_k]);
+        let nx_lo = self.hold.x[min_hit_k].min(self.hold.x[last_hit_k]);
+        let nx_hi = self.hold.x[min_hit_k].max(self.hold.x[last_hit_k]);
         if nx_lo > open_air_margin_x || nx_hi < -open_air_margin_x {
             let max_reach = max_pkt2_open_air_horiz_reach(hit_y_min, after_target_y);
             if nx_lo > open_air_margin_x && nx_lo - max_reach > safe_after_x {
@@ -498,7 +499,7 @@ impl Search {
         }
 
         #[allow(clippy::needless_range_loop)] // `h` is a frame number, not only an index
-        for h in PKT_JIBAKU_DELAY..=max_k - PKT_START_FRAMES {
+        for h in PKT_JIBAKU_DELAY..=last_hit_k - PKT_START_FRAMES {
             if self.tally.done() {
                 return;
             }

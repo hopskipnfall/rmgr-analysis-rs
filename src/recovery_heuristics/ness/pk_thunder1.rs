@@ -10,7 +10,7 @@ use super::jibaku::{settle, step_friction_only_vx};
 use super::tables::*;
 use super::{Mode, Search};
 
-const HOLD_LEN: usize = PKT_START_FRAMES + PKT1_LIFETIME + 2;
+const HOLD_LEN: usize = PKT_START_FRAMES + PKT1_LIFETIME + PKT_END_DELAY_US + 2;
 
 /// Ness's path through `SpecialAirHiStart` and `Hold`, which the steering does not change.
 pub(super) struct Hold {
@@ -110,7 +110,8 @@ impl Search {
         self.hold.y[0] = m.y;
         self.hold.vx[0] = m.vx;
         self.hold.vy[0] = m.vy;
-        for k in 1..=PKT_START_FRAMES + PKT1_LIFETIME {
+        // Hold outlasts the thunder by the end delay.
+        for k in 1..=PKT_START_FRAMES + PKT1_LIFETIME + PKT_END_DELAY_US {
             let (prev_x, prev_y) = (m.x, m.y);
             if grav_delay > 0 {
                 grav_delay -= 1;
@@ -172,10 +173,17 @@ impl Search {
             return;
         }
 
+        // Let the thunder expire: the latest, and so longest-drifting, missed exit.
+        self.missed_pkt1(max_k, PKT1_LIFETIME, target_lr);
+        if self.tally.done() {
+            return;
+        }
+
         let min_hit_k = PKT_START_FRAMES + PKT_JIBAKU_DELAY;
         if max_k < min_hit_k {
             return;
         }
+        let last_hit_k = max_k.min(PKT_START_FRAMES + PKT1_LIFETIME);
 
         let hit_y_min = self.hold.y[min_hit_k];
         if hit_y_min + PKT2_MAX_TRAVEL + *PKT2_MAX_POST_RISE < target_y {
@@ -188,8 +196,8 @@ impl Search {
             self.missed_pkt1(max_k, 1, target_lr);
             return;
         }
-        let nx_lo = self.hold.x[min_hit_k].min(self.hold.x[max_k]);
-        let nx_hi = self.hold.x[min_hit_k].max(self.hold.x[max_k]);
+        let nx_lo = self.hold.x[min_hit_k].min(self.hold.x[last_hit_k]);
+        let nx_hi = self.hold.x[min_hit_k].max(self.hold.x[last_hit_k]);
         if nx_lo > open_air_margin_x || nx_hi < -open_air_margin_x {
             let max_reach = max_pkt2_open_air_horiz_reach(hit_y_min, target_y);
             if nx_lo > open_air_margin_x && nx_lo - max_reach > safe_target_x {
@@ -265,7 +273,7 @@ impl Search {
         let phase1_end = s0 + t1;
         let phase2_end = phase1_end + s2;
         let phase3_end = phase2_end + 20;
-        let max_h = launch.max_k - PKT_START_FRAMES;
+        let max_h = launch.max_k.min(PKT_START_FRAMES + PKT1_LIFETIME) - PKT_START_FRAMES;
         let loop_max_h = if self.mode == Mode::Dense {
             max_h.min(phase3_end + 40)
         } else {

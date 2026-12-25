@@ -1,7 +1,7 @@
 //! Link's Spin Attack.
 
 use super::common::*;
-use super::frames::{advance, fall, search_delays, Air, Fall};
+use super::frames::{advance, search_delays, Air, Helpless};
 
 struct Attr {
     gravity: f64,
@@ -30,7 +30,9 @@ const SPINATTACK_AIR_DRIFT_MUL: f64 = 0.5;
 /// Gravity is full from the motion script's `SetFlag1`, at animation frame 12
 /// (`224_LinkMainMotion.c`).
 const SPINATTACK_GRAVITY_SWITCH_FRAME: u32 = 12;
-const SPINATTACK_DURATION_FRAMES: u32 = 161;
+/// `SpecialAirHi` frames before `FallSpecial`: the 100-frame animation
+/// (`1250_FTLinkAnimUpSpecialAir.c`) changes status before its last physics step.
+const SPINATTACK_DURATION_FRAMES: u32 = 99;
 const MAX_DELAY_FRAMES: u32 = 90;
 // Jump formula constants (`225_LinkMain.c`).
 const JUMP_HEIGHT_MUL: f64 = 0.7;
@@ -86,26 +88,17 @@ fn simulate_up_b(mut m: Motion, target_lr: f64, attr: &Attr) -> Option<Outcome> 
             return Some(outcome);
         }
     }
-    let helpless = fall(
-        m,
-        MAX_HELPLESS_FRAMES,
-        attr.gravity,
-        TVEL_BASE,
-        |vx| {
-            clamp_air_vel_x(
-                vx,
-                stick_x,
-                AIR_ACCEL * attr.fallspecial_drift,
-                AIR_SPEED_MAX_X,
-            )
-        },
-        &HULL_MEDIUM,
-        check,
-    );
-    match helpless {
-        Fall::Reached(outcome) => Some(outcome),
-        _ => None,
-    }
+    let helpless = Helpless {
+        gravity: attr.gravity,
+        tvel: TVEL_BASE,
+        accel: AIR_ACCEL,
+        cap: AIR_SPEED_MAX_X * attr.fallspecial_drift,
+        // Link has no air friction.
+        friction: 0.0,
+        cliffcatch_y: CLIFFCATCH_Y,
+        hull: &HULL_MEDIUM,
+    };
+    helpless.reaches(m, stick_x, check)
 }
 
 pub(super) fn recovery_outcomes(start: Motion, jumps: u8, jp: bool) -> RecoveryOutcomes {
