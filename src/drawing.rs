@@ -1,5 +1,6 @@
 //! Shapes, sizes and boundaries for apps that draw a replay. They are not for judging play.
 
+pub use crate::edge_guard::{recovery_zone_boundary, RecoveryZoneBoundary};
 pub use crate::stage_data::{
     stage_data, stage_data_name, StageData, StageLine, StageLineKind, STAGE_IDS,
 };

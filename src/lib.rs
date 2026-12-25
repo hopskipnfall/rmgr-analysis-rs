@@ -4,6 +4,7 @@
 mod analysis_version;
 mod combo_meter;
 mod desync_heuristic;
+mod edge_guard;
 #[allow(dead_code)] // until every module is ported
 mod game;
 #[allow(dead_code, unused_imports)] // until every module is ported

@@ -2,6 +2,7 @@
 
 mod combo_meter;
 mod desync_heuristic;
+mod edge_guard;
 mod match_details;
 mod match_format;
 mod neutral_moves;
