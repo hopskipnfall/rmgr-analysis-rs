@@ -5,6 +5,7 @@ mod common;
 mod donkey_kong;
 mod falcon;
 mod fox;
+mod frames;
 mod kirby;
 mod link;
 mod mario_luigi;
@@ -12,6 +13,8 @@ mod ness;
 mod no_up_b;
 mod pikachu;
 mod samus;
+
+pub use ness::ness_pkt1_hits_dream_land;
 
 use common::{facing_toward_stage, to_recovery_verdict, Motion};
 #[allow(unused_imports)] // until the detectors are ported

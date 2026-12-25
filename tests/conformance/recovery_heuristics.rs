@@ -3,12 +3,9 @@ use serde_json::Value;
 
 use crate::support::{check_calls, json};
 
-/// The character ids whose searches are ported: Yoshi and Jigglypuff, NA and JP.
-const PORTED: &[i64] = &[0x06, 0x31, 0x0a, 0x2e];
-
 #[test]
 fn recovery_heuristics() {
-    // The primitives are checked by the unit tests beside them.
+    // The primitives and Pikachu's search are checked by the unit tests beside them.
     let skipped = [
         "applyFriction",
         "applyGravity",
@@ -41,10 +38,6 @@ fn recovery_heuristics() {
             facing_direction: call.int(7) as i32,
             platforms: call.arg(8).and_then(Value::as_bool).unwrap_or(true),
         });
-        // What is out of scope is decided for every fighter; verdicts only for the ported ones.
-        if !PORTED.contains(&call.int(0)) && !call.result.is_null() && verdict.is_some() {
-            return Some(call.result.clone());
-        }
         Some(json(verdict))
     });
 }
