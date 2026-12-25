@@ -14,10 +14,11 @@ use std::collections::{BTreeSet, HashMap};
 
 use rmgr::{
     get_recognized_rom_by_good_name, get_seated_ports, is_attack_state, GoodName, PortIndex,
-    Replay, StageId, StateFrame,
+    Replay, StateFrame,
 };
 
 use crate::js::{hypot, sign};
+use crate::stage_geometry::stage_ledges;
 
 const WINDOW: usize = 1200;
 const STEP: usize = 120;
@@ -320,20 +321,6 @@ pub(crate) fn analyse_desync(m: &DesyncEvents) -> DesyncAnalysis {
     }
 }
 
-// from stage_geometry
-/// Ledge-to-ledge width, for the stages with Dream Land's ground.
-fn ledge_width(stage_id: u8) -> Option<f64> {
-    matches!(
-        stage_id,
-        StageId::DREAM_LAND
-            // Smash Remix stages laid out like Dream Land.
-            | 0x37 | 0x3f | 0x41 | 0x50 | 0x67 | 0x69
-            // Omega stages.
-            | 0x42 | 0x68 | 0x6a | 0x6c | 0x76 | 0x77
-    )
-    .then_some(2318.0 - -2318.0)
-}
-
 /// The ftilts, the dtilt and the fsmashes.
 const fn is_watched_move_state(id: u16) -> bool {
     matches!(id, 0xc1..=0xc5 | 0xc9..=0xce)
@@ -351,7 +338,8 @@ pub(crate) fn extract_desync_events(replay: &Replay, [a, b]: [PortIndex; 2]) -> 
     let ledge_w = replay
         .match_settings
         .as_ref()
-        .and_then(|settings| ledge_width(settings.stage_id));
+        .and_then(|settings| stage_ledges(Some(settings.stage_id)))
+        .map(|[left, right]| right.x - left.x);
     let mut m = DesyncEvents {
         n,
         grabs: Vec::new(),

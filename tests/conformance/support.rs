@@ -151,7 +151,7 @@ fn load(module: &str) -> Cases {
                     mocked = true;
                 } else if let Some(name) = arg["$fixture"].as_str() {
                     replays.insert(i, fixture(name));
-                } else if arg.get("frames").is_some() {
+                } else if arg.get("frames").is_some() || arg.get("matchStart").is_some() {
                     replays.insert(i, Arc::new(mock_replay(arg)));
                     mocked = true;
                 }
@@ -402,9 +402,17 @@ fn mock_replay(mock: &Value) -> Replay {
         match_settings: some("matchSettings").map(|settings| {
             let mut settings = settings.clone();
             let gameplay = settings["gameplaySettings"].take();
+            let stage = settings["stageSettings"].take();
+            // Some mocks only list the ports in use.
+            if let Some(ids) = settings["characterId"].as_array_mut() {
+                ids.resize(rmgr::PORT_COUNT, json!(0));
+            }
             let mut full: rmgr::MatchSettings = complete(&settings);
             if !gameplay.is_null() {
                 full.gameplay_settings = Some(complete(&gameplay));
+            }
+            if !stage.is_null() {
+                full.stage_settings = Some(complete(&stage));
             }
             full
         }),
