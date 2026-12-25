@@ -53,6 +53,10 @@ const JP: Attr = Attr {
     ..NA
 };
 
+/// Descending frames of the dive that can neither catch the ledge nor land
+/// (`ftCaptainSpecialHiProcMap`, `FTCAPTAIN_FALCONDIVE_UNK_TIMER`).
+const DIVE_NO_CATCH_FRAMES: u32 = 15;
+
 /// The `dy` of each frame of the aerial Falcon Dive: the TransN track of
 /// `1661_FTCaptainAnimFalconDiveEnd2.c`, at his size of 1.05.
 const DIVE_DY: [f64; 64] = [
@@ -118,6 +122,8 @@ fn simulate_dive_and_beyond(x: f64, y: f64, target_lr: f64, attr: &Attr) -> Opti
     let dive_cap = attr.air_speed_max_x * attr.dive_air_speed_max_mul;
     let dive_accel = attr.air_accel * attr.dive_air_accel_mul;
 
+    let mut blocked_frames = DIVE_NO_CATCH_FRAMES;
+
     for (t, &dy) in DIVE_DY.iter().enumerate() {
         if special_vel_x.abs() > dive_cap {
             special_vel_x += if special_vel_x >= 0.0 { -1.0 } else { 1.0 };
@@ -139,9 +145,22 @@ fn simulate_dive_and_beyond(x: f64, y: f64, target_lr: f64, attr: &Attr) -> Opti
             0.0
         };
         m.vx = special_vel_x + trans_n_z;
-        let outcome = ledge_step(&mut m, dy, attr);
-        if outcome.is_some() {
-            return outcome;
+        if dy < 0.0 && blocked_frames > 0 {
+            blocked_frames -= 1;
+            // The floor still holds him up.
+            let crossed = step_frame(&mut m, dy, &HULL_MEDIUM, |px, py, x, y| {
+                descending_crossing_x(px, py, x, y)
+                    .is_some_and(|x| (LEDGE_L_X..=LEDGE_R_X).contains(&x))
+                    .then_some(())
+            });
+            if crossed.is_some() {
+                m.y = 0.0;
+            }
+        } else {
+            let outcome = ledge_step(&mut m, dy, attr);
+            if outcome.is_some() {
+                return outcome;
+            }
         }
         if m.y < DEATH_Y {
             return None;

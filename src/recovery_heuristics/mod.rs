@@ -392,6 +392,24 @@ mod recovery_tests {
     }
 
     #[test]
+    fn falcon_cannot_catch_the_ledge_early_in_the_dive_s_descent() {
+        assert_eq!(
+            classify(&RecoveryInput {
+                character_id: 7,
+                x: -3637.0,
+                y: -1766.0,
+                vx: 0.0,
+                vy: 0.0,
+                jumps_remaining: 0,
+                action_state_id: 0x1a,
+                facing_direction: 1,
+                platforms: true,
+            }),
+            Some(RecoveryVerdict::Dead)
+        );
+    }
+
+    #[test]
     fn samus_falls_for_longer_than_90_frames_before_she_has_to_act() {
         assert_ne!(samus(8220.0, 3408.0, -2.1), Some(RecoveryVerdict::Dead));
     }
