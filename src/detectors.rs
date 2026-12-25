@@ -59,3 +59,7 @@ pub use crate::neutral_moves::{
     classify_action_state_to_move, is_missed_z_cancel_state, missed_z_cancel_aerial_move,
     NeutralMoveId,
 };
+pub use crate::recovery_verdicts::{
+    compute_recovery_verdict_frames, compute_recovery_verdict_spans, RecoveryVerdictEventKind,
+    RecoveryVerdictFrame, VerdictSpan,
+};
