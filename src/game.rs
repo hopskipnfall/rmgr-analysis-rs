@@ -28,11 +28,13 @@ impl<'a> Game<'a> {
     }
 
     /// `None` if there is no such frame, or the port has no data on it.
+    #[allow(dead_code)] // until every module is ported
     pub(crate) fn port_data(&self, frame_index: usize, port: PortIndex) -> Option<&FramePortData> {
         self.replay.frames.get(frame_index)?.port(port)
     }
 
     /// The same for the fighter's state.
+    #[allow(dead_code)] // until every module is ported
     pub(crate) fn state(&self, frame_index: usize, port: PortIndex) -> Option<&StateFrame> {
         self.port_data(frame_index, port)?.state.as_ref()
     }
