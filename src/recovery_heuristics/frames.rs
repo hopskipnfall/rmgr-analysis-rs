@@ -64,6 +64,46 @@ pub(super) fn fall(
     Fall::Alive(m)
 }
 
+/// A fighter's physics once helpless (`FallSpecial`).
+pub(super) struct Helpless {
+    pub gravity: f64,
+    pub tvel: f64,
+    pub accel: f64,
+    /// `air_speed_max_x * drift`.
+    pub cap: f64,
+    pub friction: f64,
+    pub cliffcatch_y: f64,
+    pub hull: &'static DreamLandEcbHull,
+}
+
+impl Helpless {
+    /// What falling from `m` with the stick held at `stick_x` reaches. The speed is cut to the
+    /// cap on entry; each frame the stick then accelerates up to it, and friction applies.
+    pub(super) fn reaches(
+        &self,
+        mut m: Motion,
+        stick_x: f64,
+        check: impl Fn(f64, f64, f64, f64) -> Option<Outcome>,
+    ) -> Option<Outcome> {
+        m.vx = clamp_magnitude(m.vx, self.cap);
+        for _ in 0..MAX_HELPLESS_FRAMES {
+            // Falling below the lowest height any outcome check can fire from.
+            if m.vy <= 0.0 && m.y < -self.cliffcatch_y {
+                break;
+            }
+            m.vy = apply_gravity(m.vy, self.gravity, self.tvel);
+            m.vx = clamp_air_vel_x_stick_range(m.vx, stick_x, self.accel, self.cap, self.friction);
+            if let (Some(outcome), _) = advance(&mut m, self.hull, &check) {
+                return Some(outcome);
+            }
+            if m.y < DEATH_Y {
+                break;
+            }
+        }
+        None
+    }
+}
+
 /// A fighter's air physics before it presses up-B.
 pub(super) struct Air {
     pub gravity: f64,

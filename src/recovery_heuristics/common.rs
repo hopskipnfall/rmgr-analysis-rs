@@ -384,9 +384,9 @@ pub(super) fn apply_friction(vx: f64, friction: f64) -> f64 {
     }
 }
 
-/// `ftPhysicsClampAirVelXStickRange` followed by friction, the drift of the moves that call it
-/// directly (Falcon Dive, Final Cutter): adds to the speed and clamps, rather than approaching a
-/// target.
+/// `ftPhysicsClampAirVelXStickRange` followed by friction, the drift of the helpless fall and of
+/// the moves that call it directly (Falcon Dive, Final Cutter): adds to the speed and clamps,
+/// rather than approaching a target.
 pub(super) fn clamp_air_vel_x_stick_range(
     mut vx: f64,
     stick_x: f64,
