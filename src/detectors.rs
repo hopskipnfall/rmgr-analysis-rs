@@ -14,6 +14,10 @@ pub use crate::action_states::{
     is_vulnerable_stun_state, is_walk_state, is_yoshi_shield_invincible_state, DeathDirection,
     REVIVE2_ACTION_STATE_ID, SHIELD_BREAK_FLY_ACTION_STATE_ID,
 };
+pub use crate::angel_invincibility::{
+    compute_angel_invincibility_events, compute_angel_invincibility_stats, AngelInvincibilityEvent,
+    AngelInvincibilityEventKind, AngelInvincibilityStats, POST_DROP_INVULNERABILITY_FRAMES,
+};
 pub use crate::controller_input::{
     analysis_input, is_applied_input_derivable, is_cpu_port, raw_coverage, select_displayed_input,
     AnalysisInput, AnalysisInputStatus, DisplayedInput, InputNote, InputViewMode, RawCoverage,

@@ -1,6 +1,7 @@
 //! Checks that this library gives the results of the TypeScript one.
 
 mod action_states;
+mod angel_invincibility;
 mod attacks;
 mod character_sizes;
 mod character_specials;
