@@ -28,6 +28,7 @@ mod match_end;
 mod match_format;
 #[allow(dead_code)] // until its callers are ported
 mod match_timeline;
+mod neutral_heatmap;
 mod neutral_hits;
 mod neutral_moves;
 mod quick_attack;

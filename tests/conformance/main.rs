@@ -20,6 +20,7 @@ mod ledge_trap;
 mod match_details;
 mod match_format;
 mod match_timeline;
+mod neutral_heatmap;
 mod neutral_hits;
 mod neutral_moves;
 mod quick_attack;
