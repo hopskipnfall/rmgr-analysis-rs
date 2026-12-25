@@ -29,6 +29,7 @@ pub fn read_gz(path: &str) -> String {
 }
 
 /// Names of the sample replays.
+#[allow(dead_code)] // until every module is ported
 pub fn fixture_names() -> Vec<String> {
     let mut names: Vec<_> = fs::read_dir(fixture_path("replays"))
         .unwrap()
@@ -402,9 +403,15 @@ fn mock_replay(mock: &Value) -> Replay {
         match_settings: some("matchSettings").map(|settings| {
             let mut settings = settings.clone();
             let gameplay = settings["gameplaySettings"].take();
-            let stage = settings["stageSettings"].take();
+            let stage = settings
+                .get_mut("stageSettings")
+                .map(Value::take)
+                .unwrap_or_default();
             // Some mocks only list the ports in use.
-            if let Some(ids) = settings["characterId"].as_array_mut() {
+            if let Some(ids) = settings
+                .get_mut("characterId")
+                .and_then(Value::as_array_mut)
+            {
                 ids.resize(rmgr::PORT_COUNT, json!(0));
             }
             let mut full: rmgr::MatchSettings = complete(&settings);
