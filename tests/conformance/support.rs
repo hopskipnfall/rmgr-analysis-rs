@@ -362,7 +362,7 @@ fn complete<T: Serialize + DeserializeOwned + Default>(mock: &Value) -> T {
 }
 
 /// `ports` is a list or an object, in the mocks.
-fn mock_frame(mock: &Value) -> Frame {
+pub fn mock_frame(mock: &Value) -> Frame {
     let mut frame = Frame {
         frame: mock["frame"].as_i64().unwrap_or(0) as i32,
         hazard_flags: mock["hazardFlags"].as_u64().unwrap_or(0) as u8,

@@ -3,19 +3,26 @@
 
 mod action_states;
 mod analysis_version;
+mod angel_invincibility;
 mod attacks;
+mod bomb_events;
+mod character_meta;
 mod character_sizes;
 mod character_specials;
 mod classified_situations;
 mod combo_meter;
 mod controller_input;
 mod desync_heuristic;
+mod di;
 mod edge_guard;
 mod edge_guard_situations;
+mod egg_events;
 #[allow(dead_code)] // until every module is ported
 mod game;
+mod held_items;
 #[allow(dead_code, unused_imports)] // until every module is ported
 mod js;
+mod ledge_grab;
 mod ledge_grab_range;
 mod ledge_trap;
 mod match_details;
@@ -25,6 +32,7 @@ mod match_format;
 #[allow(dead_code)] // until its callers are ported
 mod neutral_moves;
 mod position;
+mod quick_attack;
 mod recovery_heuristics;
 mod recovery_verdicts;
 mod stage_data;
@@ -44,6 +52,7 @@ pub use analysis_version::ANALYSIS_VERSION;
 pub use classified_situations::SituationCategory;
 pub use combo_meter::improve_combo_meter;
 pub use desync_heuristic::DesyncSignal;
+pub use di::{DiCardinalDirection, DiRelativeDirection};
 pub use game::Game;
 pub use match_details::{describe_match, MatchDetails, MatchPlayer};
 pub use match_format::{format_for, MatchFormat, RomRegion, Rules};

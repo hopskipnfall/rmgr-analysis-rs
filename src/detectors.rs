@@ -14,6 +14,19 @@ pub use crate::action_states::{
     is_vulnerable_stun_state, is_walk_state, is_yoshi_shield_invincible_state, DeathDirection,
     REVIVE2_ACTION_STATE_ID, SHIELD_BREAK_FLY_ACTION_STATE_ID,
 };
+pub use crate::angel_invincibility::{
+    compute_angel_invincibility_events, compute_angel_invincibility_stats, AngelInvincibilityEvent,
+    AngelInvincibilityEventKind, AngelInvincibilityStats, POST_DROP_INVULNERABILITY_FRAMES,
+};
+pub use crate::character_meta::{
+    compute_jigglypuff_fthrow_events, compute_jigglypuff_fthrow_stats,
+    compute_shield_pressure_events, compute_shield_pressure_stats,
+    get_jigglypuff_fthrow_situations, get_shield_pressure_situations, has_character_meta,
+    JigglypuffFThrowEvent, JigglypuffFThrowEventKind, JigglypuffFThrowOutcome,
+    JigglypuffFThrowSituation, JigglypuffFThrowStats, ShieldPressureEvent, ShieldPressureEventKind,
+    ShieldPressureOutcome, ShieldPressureSituation, ShieldPressureStats,
+    FTHROW_GRACE_WINDOW_FRAMES, SHIELD_PRESSURE_GRACE_WINDOW_FRAMES,
+};
 pub use crate::classified_situations::{
     average_edge_guard_effectiveness, compute_classified_situation_events,
     compute_classified_situations, edge_guard_effectiveness_grade, edge_guard_effectiveness_score,
@@ -30,6 +43,14 @@ pub use crate::controller_input::{
 pub use crate::desync_heuristic::{
     assess_desync, can_assess_desync, is_vanilla_smash64, DesyncAssessment, DesyncSignal,
     DesyncVerdict, DESYNC_MIN_FRAMES,
+};
+pub use crate::di::{
+    calculate_di_frames, calculate_hit_di, calculate_hitlag_frames, check_di_activation,
+    classify_di_cardinal, classify_di_relative, di_stick_displacement_factor,
+    extract_all_hits_with_di, DiCardinalDirection, DiDisplacement, DiInputUnavailable, DiPosition,
+    DiRelativeDirection, DiSingleStickInput, DiTheoreticalDisplacement, GameRegionVersion,
+    HitDiResult, HitlagOptions, HitlagTargetState, DI_DEADZONE_STICK, DI_MIN_MAGNITUDE,
+    DI_STICK_MAX,
 };
 pub use crate::edge_guard::{
     compute_edge_guard_events, compute_edge_guard_stats, is_hitstun_state, EdgeGuardEvent,
