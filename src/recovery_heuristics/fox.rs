@@ -118,7 +118,25 @@ fn simulate_dash(x0: f64, y0: f64, angle: f64) -> RecoveryOutcomes {
         cliffcatch_y: CLIFFCATCH_Y,
         hull: &HULL_MEDIUM,
     };
-    for stick_x in HELPLESS_STICKS {
+    // Falling from here at full drift gets no farther than this before the ledge is out of reach,
+    // with room for the last of the rise and the speed-up.
+    let farthest = 0.6 * (m.y + 512.0).max(0.0) + 830.0;
+    let outside = m.x.abs() - LEDGE_R_X;
+    if outside - CLIFFCATCH_X > farthest {
+        return reached;
+    }
+    // Well outside the stage, only drifting toward it can help.
+    let toward = [if m.x > 0.0 {
+        -STICK_TOWARD
+    } else {
+        STICK_TOWARD
+    }];
+    let sticks: &[f64] = if outside > 500.0 {
+        &toward
+    } else {
+        &HELPLESS_STICKS
+    };
+    for &stick_x in sticks {
         if reached.can_reach_ledge && reached.can_reach_stage {
             break;
         }

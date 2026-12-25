@@ -164,8 +164,9 @@ impl Air {
 
     /// The frames of the fall from `start` to try the double jump on. Once the fall is at full
     /// speed and the fighter is no faster than its drift, jumping at once is at least as high and
-    /// as far at every later moment, so no later frame is tried. Under the stage, where a frame's
-    /// difference decides what the underside stops, every frame is.
+    /// as far at every later moment, so no later frame is tried. Every frame is tried while
+    /// momentum still carries the fighter faster than it can drift, and under the stage, where one
+    /// frame decides what the underside stops.
     pub(super) fn jump_frames(
         &self,
         outcomes: &mut RecoveryOutcomes,
@@ -175,16 +176,21 @@ impl Air {
         check: impl Fn(f64, f64, f64, f64, f64) -> Option<Outcome>,
     ) -> Vec<Motion> {
         let mut frames = Vec::new();
+        let mut between = Vec::new();
         let jump_rise = (self.jump_vy * self.jump_vy) / (2.0 * self.gravity);
         let reached = self.walk(start, lr, self.floor_y - jump_rise, check, |m, frame| {
             let under_stage = m.y < 0.0 && m.x.abs() < LEDGE_R_X + 800.0;
             let settled = !under_stage && m.vy <= -self.tvel && m.vx * lr <= self.speed_max;
-            if under_stage || settled || frame % step == 0 {
+            if settled || frame % step == 0 {
                 frames.push(m);
+            } else if under_stage || m.vx * lr > self.speed_max {
+                between.push(m);
             }
             settled
         });
         outcomes.record(reached);
+        // The evenly spaced frames first: they usually settle the search.
+        frames.append(&mut between);
         frames
     }
 }
@@ -207,27 +213,31 @@ pub(super) fn search_waits(
     } else {
         [1.0, -1.0]
     };
-    for lr in order {
-        if done(outcomes) {
-            return;
-        }
+    let searches = order.map(|lr| {
         let roots = if jumps == 1 {
             let frames = air.jump_frames(outcomes, start, lr, PRE_JUMP_STEP, &check);
             frames.into_iter().map(|m| air.jumped(m, lr)).collect()
         } else {
             vec![start]
         };
-        for root in roots {
-            if done(outcomes) {
-                return;
-            }
-            let reached = air.walk(root, lr, air.floor_y, &check, |m, frame| {
-                if frame % step == 0 {
-                    activate(outcomes, m, lr, frame);
+        (lr, roots)
+    });
+    // Then a spread of delays before every delay, for the same reason.
+    for spread in [true, false] {
+        for (lr, roots) in &searches {
+            let lr = *lr;
+            for &root in roots {
+                if done(outcomes) {
+                    return;
                 }
-                done(outcomes)
-            });
-            outcomes.record(reached);
+                let reached = air.walk(root, lr, air.floor_y, &check, |m, frame| {
+                    if frame % step == 0 && (frame % (8 * step) == 0) == spread {
+                        activate(outcomes, m, lr, frame);
+                    }
+                    done(outcomes)
+                });
+                outcomes.record(reached);
+            }
         }
     }
 }
