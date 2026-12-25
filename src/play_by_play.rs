@@ -272,7 +272,7 @@ pub enum PlayEventKind {
 pub enum EdgeGuardOutcome {
     RecoverySuccess,
     RecoveryFailure,
-    /// The match ended with neither losing a stock.
+    /// The match ended before the recovering player's fate was known.
     Unresolved,
 }
 

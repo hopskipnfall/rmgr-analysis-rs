@@ -53,7 +53,7 @@ pub struct ClassifiedSituation {
     pub resolution_frame_index: usize,
     /// Recovery success or failure.
     pub resolution_kind: EdgeGuardEventKind,
-    /// The match ended in the middle of it with neither player losing a stock.
+    /// The match ended before the recovering player's fate was known.
     #[cfg_attr(
         feature = "serde",
         serde(default, skip_serializing_if = "std::ops::Not::not")
