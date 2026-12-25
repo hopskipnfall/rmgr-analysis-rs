@@ -146,17 +146,21 @@ fn simulate_dive_and_beyond(x: f64, y: f64, target_lr: f64, attr: &Attr) -> Opti
         }
     }
 
-    // FallSpecial drifts under a lower cap than the dive's.
-    m.vx = special_vel_x + target_lr * DIVE_FORWARD_DZ;
-    m.vy = DIVE_FINAL_VY;
+    // FallSpecial clamps the carried speed at once to a lower cap than the dive's.
     let fall_special_cap = attr.air_speed_max_x * attr.fall_special_drift;
+    m.vx = clamp_magnitude(
+        special_vel_x + target_lr * DIVE_FORWARD_DZ,
+        fall_special_cap,
+    );
+    m.vy = DIVE_FINAL_VY;
     for _ in 0..1000 {
         m.vy = apply_gravity(m.vy, attr.gravity, attr.tvel_base);
-        m.vx = clamp_air_vel_x(
+        m.vx = clamp_air_vel_x_stick_range(
             m.vx,
             target_lr * STICK_TOWARD,
             attr.air_accel,
             fall_special_cap,
+            attr.air_friction,
         );
         let dy = m.vy;
         let outcome = ledge_step(&mut m, dy, attr);
