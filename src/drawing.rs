@@ -3,6 +3,10 @@
 pub use crate::attacks::{
     can_angle_attack, get_attack_info, AttackDirection, AttackInfo, AttackType, LedgeAttackSpeed,
 };
+pub use crate::bomb_events::{
+    extract_bomb_explosions, extract_samus_bomb_explosions, is_bomb_object, is_samus_bomb_object,
+    BombExplosionEvent, CHARGE_SHOT_FULL_CHARGE_SCALE, CHARGE_SHOT_LEVEL_SCALES,
+};
 pub use crate::character_sizes::{character_size, CharacterSize, VARIANT_TO_BASE_ID};
 pub use crate::character_specials::{
     get_dk_special_type, get_falcon_special_type, get_fox_flight_angle, get_fox_special_type,
@@ -14,9 +18,18 @@ pub use crate::character_specials::{
     JigglypuffSpecialType, KirbySpecialType, LinkSpecialType, MarioSpecialType, NessSpecialType,
     PikachuSpecialType, SamusSpecialType, YoshiSpecialType,
 };
+pub use crate::egg_events::{extract_egg_explosions, is_egg_throw_object, EggExplosionEvent};
+pub use crate::held_items::{
+    get_held_item_placement, get_item_world_position, is_heavy_item, is_item_hidden_action,
+    should_draw_link_special, should_draw_synthetic_held_item, HeldItemPlacement, ItemPosition,
+};
+pub use crate::ledge_grab::{
+    compute_ledge_grab_candidates, LedgeGrabCandidate, LEDGE_GRAB_FADE_FRAMES,
+};
 pub use crate::ledge_grab_range::{
     ledge_grab_offset, LedgeGrabOffset, LEDGE_GRAB_PROXIMITY, LEDGE_GRAB_ZONE_WIDTH,
 };
+pub use crate::quick_attack::{extract_all_quick_attack_paths, QuickAttackPath, QuickAttackPoint};
 pub use crate::stage_data::{
     stage_data, stage_data_name, StageData, StageLine, StageLineKind, STAGE_IDS,
 };
