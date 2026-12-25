@@ -332,3 +332,27 @@ pub fn classify(input: &RecoveryInput) -> Option<RecoveryVerdict> {
         _ => return None,
     })
 }
+
+#[cfg(test)]
+mod recovery_tests {
+    use super::*;
+
+    fn samus(x: f64, y: f64, vx: f64) -> Option<RecoveryVerdict> {
+        classify(&RecoveryInput {
+            character_id: 3,
+            x,
+            y,
+            vx,
+            vy: -42.0,
+            jumps_remaining: 1,
+            action_state_id: 0x1a,
+            facing_direction: if x > 0.0 { -1 } else { 1 },
+            platforms: true,
+        })
+    }
+
+    #[test]
+    fn samus_falls_for_longer_than_90_frames_before_she_has_to_act() {
+        assert_ne!(samus(8220.0, 3408.0, -2.1), Some(RecoveryVerdict::Dead));
+    }
+}

@@ -3,7 +3,7 @@
 use std::f64::consts::PI;
 
 use super::common::*;
-use super::frames::{advance, search_delays, Air, Fall, Helpless};
+use super::frames::{advance, search_waits, Air, Fall, Helpless};
 use crate::js::{atan2, cos, hypot, sin};
 
 const GRAVITY: f64 = 4.0;
@@ -31,7 +31,8 @@ const JUMP_HEIGHT_BASE: f64 = 23.0;
 const JUMPAERIAL_HEIGHT: f64 = 1.1;
 const JUMPAERIAL_VEL_X: f64 = 0.5;
 const ANGLE_STEPS: u32 = 36;
-const MAX_ACTIVATION_DELAY_FRAMES: u32 = 90;
+/// More than the most the up special can climb.
+const MAX_CLIMB: f64 = 3500.0;
 
 fn check(prev_x: f64, prev_y: f64, x: f64, y: f64) -> Option<Outcome> {
     outcome_this_frame(prev_x, prev_y, x, y, CLIFFCATCH_X, CLIFFCATCH_Y)
@@ -151,14 +152,15 @@ pub(super) fn recovery_outcomes(start: Motion, jumps: u8) -> RecoveryOutcomes {
         jump_vel_x: JUMPAERIAL_VEL_X,
         jump_vy: (80.0 * JUMP_HEIGHT_MUL + JUMP_HEIGHT_BASE) * JUMPAERIAL_HEIGHT,
         hull: &HULL_MEDIUM,
+        floor_y: -CLIFFCATCH_Y - MAX_CLIMB,
     };
     let mut outcomes = RecoveryOutcomes::default();
-    search_delays(
+    search_waits(
         &mut outcomes,
         start,
         jumps,
         &air,
-        0..=MAX_ACTIVATION_DELAY_FRAMES,
+        1,
         |_, prev_x, prev_y, x, y| check(prev_x, prev_y, x, y),
         |outcomes, m, _| try_activation(outcomes, m),
     );

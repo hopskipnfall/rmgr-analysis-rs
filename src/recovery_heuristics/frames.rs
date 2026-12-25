@@ -104,6 +104,13 @@ impl Helpless {
     }
 }
 
+/// Longer than any fall from the top blast zone to the bottom one, so loops bounded by it end on
+/// height.
+pub(super) const MAX_FALL_FRAMES: u32 = 600;
+
+/// Frames between the tries of the double jump during the fall before it.
+pub(super) const PRE_JUMP_STEP: u32 = 6;
+
 /// A fighter's air physics before it presses up-B.
 pub(super) struct Air {
     pub gravity: f64,
@@ -113,46 +120,114 @@ pub(super) struct Air {
     pub jump_vel_x: f64,
     pub jump_vy: f64,
     pub hull: &'static DreamLandEcbHull,
+    /// Falling below this, nothing the fighter can still do reaches anything.
+    pub floor_y: f64,
 }
 
-/// Tries each direction, using the jump if there is one, and waiting each of `delays` frames
-/// before `activate` presses up-B. Stops once both the ledge and the stage are reached.
-pub(super) fn search_delays(
+impl Air {
+    /// Falls from `m` with the stick toward `lr`, calling `visit` before each frame, until it
+    /// reaches something, is too low, or `visit` says stop.
+    fn walk(
+        &self,
+        mut m: Motion,
+        lr: f64,
+        floor_y: f64,
+        check: impl Fn(f64, f64, f64, f64, f64) -> Option<Outcome>,
+        mut visit: impl FnMut(Motion, u32) -> bool,
+    ) -> Option<Outcome> {
+        for frame in 0.. {
+            if visit(m, frame) || (m.vy <= 0.0 && m.y < floor_y) {
+                break;
+            }
+            m.vy = apply_gravity(m.vy, self.gravity, self.tvel);
+            m.vx = clamp_air_vel_x(m.vx, lr * STICK_TOWARD, self.accel, self.speed_max);
+            let reached = advance(&mut m, self.hull, |prev_x, prev_y, x, y| {
+                check(lr, prev_x, prev_y, x, y)
+            });
+            if let (Some(outcome), _) = reached {
+                return Some(outcome);
+            }
+            if m.y < DEATH_Y {
+                break;
+            }
+        }
+        None
+    }
+
+    pub(super) fn jumped(&self, m: Motion, lr: f64) -> Motion {
+        Motion {
+            vx: lr * STICK_TOWARD * self.jump_vel_x,
+            vy: self.jump_vy,
+            ..m
+        }
+    }
+
+    /// The frames of the fall from `start` to try the double jump on. Once the fall is at full
+    /// speed and the fighter is no faster than its drift, jumping at once is at least as high and
+    /// as far at every later moment, so no later frame is tried. Under the stage, where a frame's
+    /// difference decides what the underside stops, every frame is.
+    pub(super) fn jump_frames(
+        &self,
+        outcomes: &mut RecoveryOutcomes,
+        start: Motion,
+        lr: f64,
+        step: u32,
+        check: impl Fn(f64, f64, f64, f64, f64) -> Option<Outcome>,
+    ) -> Vec<Motion> {
+        let mut frames = Vec::new();
+        let jump_rise = (self.jump_vy * self.jump_vy) / (2.0 * self.gravity);
+        let reached = self.walk(start, lr, self.floor_y - jump_rise, check, |m, frame| {
+            let under_stage = m.y < 0.0 && m.x.abs() < LEDGE_R_X + 800.0;
+            let settled = !under_stage && m.vy <= -self.tvel && m.vx * lr <= self.speed_max;
+            if under_stage || settled || frame % step == 0 {
+                frames.push(m);
+            }
+            settled
+        });
+        outcomes.record(reached);
+        frames
+    }
+}
+
+/// Fall, double jump if there is one, fall, then `activate` on every `step`th frame for as long as
+/// that fall lasts, both ways. Stops once both the ledge and the stage are reached.
+pub(super) fn search_waits(
     outcomes: &mut RecoveryOutcomes,
     start: Motion,
     jumps: u8,
     air: &Air,
-    delays: impl Iterator<Item = u32> + Clone,
+    step: u32,
     check: impl Fn(f64, f64, f64, f64, f64) -> Option<Outcome>,
     mut activate: impl FnMut(&mut RecoveryOutcomes, Motion, f64),
 ) {
-    for target_lr in [1.0, -1.0] {
-        if outcomes.can_reach_ledge && outcomes.can_reach_stage {
-            break;
+    let done = |o: &RecoveryOutcomes| o.can_reach_ledge && o.can_reach_stage;
+    // Toward the stage first: it usually settles the search.
+    let order = if start.x > 0.0 {
+        [-1.0, 1.0]
+    } else {
+        [1.0, -1.0]
+    };
+    for lr in order {
+        if done(outcomes) {
+            return;
         }
-        let mut jumped = start;
-        if jumps == 1 {
-            jumped.vx = target_lr * STICK_TOWARD * air.jump_vel_x;
-            jumped.vy = air.jump_vy;
-        }
-        for delay in delays.clone() {
-            if outcomes.can_reach_ledge && outcomes.can_reach_stage {
-                break;
+        let roots = if jumps == 1 {
+            let frames = air.jump_frames(outcomes, start, lr, PRE_JUMP_STEP, &check);
+            frames.into_iter().map(|m| air.jumped(m, lr)).collect()
+        } else {
+            vec![start]
+        };
+        for root in roots {
+            if done(outcomes) {
+                return;
             }
-            let fallen = fall(
-                jumped,
-                delay,
-                air.gravity,
-                air.tvel,
-                |vx| clamp_air_vel_x(vx, target_lr * STICK_TOWARD, air.accel, air.speed_max),
-                air.hull,
-                |prev_x, prev_y, x, y| check(target_lr, prev_x, prev_y, x, y),
-            );
-            match fallen {
-                Fall::Reached(outcome) => outcomes.record(Some(outcome)),
-                Fall::Died => {}
-                Fall::Alive(m) => activate(outcomes, m, target_lr),
-            }
+            let reached = air.walk(root, lr, air.floor_y, &check, |m, frame| {
+                if frame % step == 0 {
+                    activate(outcomes, m, lr);
+                }
+                done(outcomes)
+            });
+            outcomes.record(reached);
         }
     }
 }

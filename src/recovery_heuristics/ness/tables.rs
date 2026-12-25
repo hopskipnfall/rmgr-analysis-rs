@@ -46,7 +46,7 @@ pub(super) const FALL_SPECIAL_CAP: f64 = AIR_SPEED_MAX_X * PKT2_FALLSPECIAL_DRIF
 /// Just over the sum of the Jibaku's 28 step speeds.
 pub(super) const PKT2_MAX_TRAVEL: f64 = 3110.0;
 
-pub(super) const MAX_DELAY_FRAMES: usize = 180;
+pub(super) const MAX_DELAY_FRAMES: usize = super::super::frames::MAX_FALL_FRAMES as usize;
 pub(super) const FAST_DELAY_STEP: usize = 4;
 pub(super) const MAX_PRE_JUMP_DELAY: usize = 120;
 pub(super) const FAST_PRE_JUMP_STEP: usize = 10;

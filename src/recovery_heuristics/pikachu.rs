@@ -4,7 +4,7 @@ use std::f64::consts::{FRAC_1_SQRT_2, PI};
 use std::sync::LazyLock;
 
 use super::common::*;
-use super::frames::{advance, fall, search_delays, Air, Fall, Helpless};
+use super::frames::{advance, fall, search_waits, Air, Fall, Helpless};
 use crate::js::{cos, hypot, sin};
 
 const GRAVITY: f64 = 3.0;
@@ -39,9 +39,10 @@ const JUMPAERIAL_HEIGHT: f64 = 1.0;
 const JUMPAERIAL_VEL_X: f64 = 0.35;
 const ANGLE_STEPS: u32 = 36;
 const MAGNITUDE_SAMPLES: [f64; 3] = [60.0, 70.0, 80.0];
-const MAX_ACTIVATION_DELAY_FRAMES: u32 = 90;
+/// More than the most the up special can climb.
+const MAX_CLIMB: f64 = 3000.0;
 /// Coarser than the other fighters' steps: each press searches every pair of zips.
-const ACTIVATION_DELAY_STEP: usize = 5;
+const ACTIVATION_DELAY_STEP: u32 = 5;
 
 /// `FTPIKACHU_QUICKATTACK_HALT_ANGLE`, 135 degrees: a zip hitting a surface more steeply than
 /// this ends; shallower, it slides along.
@@ -375,13 +376,14 @@ pub(super) fn recovery_outcomes(start: Motion, jumps: u8) -> RecoveryOutcomes {
         jump_vel_x: JUMPAERIAL_VEL_X,
         jump_vy: (80.0 * JUMP_HEIGHT_MUL + JUMP_HEIGHT_BASE) * JUMPAERIAL_HEIGHT,
         hull: &HULL_PIKACHU,
+        floor_y: -CLIFFCATCH_Y - MAX_CLIMB,
     };
-    search_delays(
+    search_waits(
         &mut outcomes,
         start,
         jumps,
         &air,
-        (0..=MAX_ACTIVATION_DELAY_FRAMES).step_by(ACTIVATION_DELAY_STEP),
+        ACTIVATION_DELAY_STEP,
         |_, prev_x, prev_y, x, y| check(prev_x, prev_y, x, y),
         |outcomes, m, _| try_activation(outcomes, m.x, m.y),
     );

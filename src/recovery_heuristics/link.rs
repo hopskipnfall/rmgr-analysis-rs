@@ -1,7 +1,7 @@
 //! Link's Spin Attack.
 
 use super::common::*;
-use super::frames::{advance, search_delays, Air, Helpless};
+use super::frames::{advance, search_waits, Air, Helpless};
 
 struct Attr {
     gravity: f64,
@@ -33,7 +33,8 @@ const SPINATTACK_GRAVITY_SWITCH_FRAME: u32 = 12;
 /// `SpecialAirHi` frames before `FallSpecial`: the 100-frame animation
 /// (`1250_FTLinkAnimUpSpecialAir.c`) changes status before its last physics step.
 const SPINATTACK_DURATION_FRAMES: u32 = 99;
-const MAX_DELAY_FRAMES: u32 = 90;
+/// More than the most the up special can climb.
+const MAX_CLIMB: f64 = 1600.0;
 // Jump formula constants (`225_LinkMain.c`).
 const JUMP_HEIGHT_MUL: f64 = 0.7;
 const JUMP_HEIGHT_BASE: f64 = 36.0;
@@ -111,14 +112,15 @@ pub(super) fn recovery_outcomes(start: Motion, jumps: u8, jp: bool) -> RecoveryO
         jump_vel_x: JUMPAERIAL_VEL_X,
         jump_vy: (80.0 * JUMP_HEIGHT_MUL + JUMP_HEIGHT_BASE) * JUMPAERIAL_HEIGHT,
         hull: &HULL_MEDIUM,
+        floor_y: -CLIFFCATCH_Y - MAX_CLIMB,
     };
     let mut outcomes = RecoveryOutcomes::default();
-    search_delays(
+    search_waits(
         &mut outcomes,
         start,
         jumps,
         &air,
-        0..=MAX_DELAY_FRAMES,
+        1,
         link_outcome_this_frame,
         |outcomes, m, target_lr| outcomes.record(simulate_up_b(m, target_lr, attr)),
     );
