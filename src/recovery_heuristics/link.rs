@@ -126,3 +126,25 @@ pub(super) fn recovery_outcomes(start: Motion, jumps: u8, jp: bool) -> RecoveryO
     );
     outcomes
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_spin_attack_ends_after_99_frames_into_a_slow_drift() {
+        let reached = |x, y, attr| {
+            let start = Motion {
+                x,
+                y,
+                vx: 0.0,
+                vy: 0.0,
+            };
+            simulate_up_b(start, 1.0, attr)
+        };
+        assert_eq!(reached(-5750.0, 3000.0, &US), None);
+        assert_eq!(reached(-6500.0, 6886.0, &US), Some(Outcome::Ledge));
+        assert_eq!(reached(-5875.0, 3000.0, &JP), None);
+        assert_eq!(reached(-7000.0, 6886.0, &JP), Some(Outcome::Ledge));
+    }
+}

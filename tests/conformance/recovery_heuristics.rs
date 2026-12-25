@@ -5,14 +5,18 @@ use crate::support::{check_calls, json};
 
 #[test]
 fn recovery_heuristics() {
-    // The primitives and Pikachu's search are checked by the unit tests beside them.
+    // The primitives, Pikachu's search and single moves are checked by the unit tests
+    // beside them.
     let skipped = [
         "applyFriction",
         "applyGravity",
         "clampAirVelX",
         "evaluatePhase",
         "firstCrossingFrame",
+        "linkSimulateUpB",
         "outcomeThisFrame",
+        "pikaTryActivation",
+        "samusSimulateScrewAttack",
         "vxAtFrame",
         "vyAtFrame",
         "xAtFrame",

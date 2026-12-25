@@ -399,6 +399,16 @@ mod tests {
     use super::*;
 
     #[test]
+    fn quick_attack_from_high_up_reaches_the_ledge_only_from_close_enough() {
+        // -10080 would need a second zip at too small a turn.
+        for (x, ledge) in [(-12400.0, false), (-10080.0, false), (-9800.0, true)] {
+            let mut outcomes = RecoveryOutcomes::default();
+            try_activation(&mut outcomes, x, 6886.0);
+            assert_eq!(outcomes.can_reach_ledge, ledge, "{x}");
+        }
+    }
+
+    #[test]
     fn matches_the_recorded_outcomes() {
         let path = concat!(
             env!("CARGO_MANIFEST_DIR"),

@@ -259,3 +259,16 @@ pub(super) fn recovery_outcomes(start: Motion, jumps: u8) -> RecoveryOutcomes {
     );
     outcomes
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn screw_attack_ends_in_a_slow_drift() {
+        for (x, y, vx) in [(-5460.0, 1557.0, 0.0), (-4800.0, 466.0, -5.0)] {
+            let start = Motion { x, y, vx, vy: 0.0 };
+            assert_eq!(simulate_screw_attack(start, 1.0), None);
+        }
+    }
+}
