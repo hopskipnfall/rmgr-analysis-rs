@@ -374,7 +374,8 @@ impl Finder<'_, '_> {
 
         // The attacker losing a stock is a self-destruct or a reversal KO.
         if lost_stock(vic) || lost_stock(att) {
-            let winner = if lost_stock(vic) { att } else { vic };
+            let converted = lost_stock(vic);
+            let winner = if converted { att } else { vic };
             active.kill_frame_index = Some(index);
             events.push(active.finish(
                 self.ports,
@@ -382,7 +383,7 @@ impl Finder<'_, '_> {
                 index,
                 damage,
                 winner,
-                true,
+                converted,
                 Outcome::Ko,
             ));
             return None;
@@ -520,9 +521,13 @@ impl Finder<'_, '_> {
                 .map(|port| self.game.state(end, port).map_or(0, |s| s.damage_percent));
             let end_frame = replay.frames.last().map_or(active.frame, |f| f.frame);
             let knocked_out = lost_last_stock(replay, self.ports[active.victim()]);
+            // The attacker can also be the one who lost: a KO, but not a conversion.
+            let attacker_out = !knocked_out && lost_last_stock(replay, self.ports[active.attacker]);
             let ahead = active.winner_on_damage(damage);
             let (winner, outcome) = if knocked_out {
                 (active.attacker, Outcome::Ko)
+            } else if attacker_out {
+                (active.victim(), Outcome::Ko)
             } else {
                 (ahead, active.outcome_for(ahead))
             };
