@@ -24,10 +24,10 @@ mod ledge_grab;
 mod ledge_grab_range;
 mod ledge_trap;
 mod match_details;
-#[allow(dead_code)] // until every module is ported
 mod match_end;
 mod match_format;
 #[allow(dead_code)] // until its callers are ported
+mod neutral_hits;
 mod neutral_moves;
 mod quick_attack;
 mod recovery_heuristics;
@@ -52,6 +52,7 @@ pub use di::{DiCardinalDirection, DiRelativeDirection};
 pub use game::Game;
 pub use match_details::{describe_match, MatchDetails, MatchPlayer};
 pub use match_format::{format_for, MatchFormat, RomRegion, Rules};
+pub use neutral_hits::{NeutralInteractionOutcome, NeutralOpeningReason, NeutralOpeningZone};
 pub use neutral_moves::NeutralMoveId;
 pub use recovery_heuristics::RecoveryVerdict;
 pub use stage_data::{stage_data_name, STAGE_IDS};

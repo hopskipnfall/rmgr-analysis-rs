@@ -55,8 +55,14 @@ pub use crate::ledge_trap::{
 pub use crate::match_format::{
     format_for, recorded_rules, replay_format, rom_region, MatchFormat, RomRegion, Rules,
 };
+pub use crate::neutral_hits::{
+    classify_neutral_opening, compute_neutral_hit_events, compute_neutral_hits_per_stock,
+    compute_neutral_hits_stats, NeutralHitEvent, NeutralHitsStats, NeutralInteractionOutcome,
+    NeutralOpeningClassification, NeutralOpeningReason, NeutralOpeningZone, VictimSpot,
+    NEUTRAL_RESET_FRAMES, REVERSAL_MAX_ACTIONABLE_FRAMES,
+};
 pub use crate::neutral_moves::{
-    classify_action_state_to_move, is_missed_z_cancel_state, missed_z_cancel_aerial_move,
+    classify_action_state_to_move, is_missed_z_cancel_state, missed_z_cancel_aerial_move, HitType,
     NeutralMoveId,
 };
 pub use crate::recovery_verdicts::{

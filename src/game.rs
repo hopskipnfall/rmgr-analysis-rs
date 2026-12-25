@@ -6,6 +6,7 @@ use rmgr::{FramePortData, PortIndex, Replay, StateFrame};
 use crate::combo_meter::improve_combo_meter;
 use crate::edge_guard::EdgeGuardEvent;
 use crate::ledge_trap::LedgeTrapEvent;
+use crate::neutral_hits::NeutralHitEvent;
 use crate::recovery_verdicts::VerdictSpan;
 
 /// One recorded match, ready to be analysed.
@@ -18,6 +19,7 @@ pub struct Game<'a> {
     pub(crate) edge_guard_events: OnceLock<Vec<EdgeGuardEvent>>,
     pub(crate) ledge_trap_events: OnceLock<Vec<LedgeTrapEvent>>,
     pub(crate) verdict_spans: OnceLock<Vec<VerdictSpan>>,
+    pub(crate) neutral_hit_events: OnceLock<Vec<NeutralHitEvent>>,
 }
 
 #[allow(dead_code)] // until every module is ported
@@ -29,6 +31,7 @@ impl<'a> Game<'a> {
             edge_guard_events: OnceLock::new(),
             ledge_trap_events: OnceLock::new(),
             verdict_spans: OnceLock::new(),
+            neutral_hit_events: OnceLock::new(),
         }
     }
 
