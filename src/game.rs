@@ -1,0 +1,39 @@
+use std::borrow::Cow;
+
+use rmgr::{FramePortData, PortIndex, Replay, StateFrame};
+
+use crate::combo_meter::improve_combo_meter;
+
+/// One recorded match, ready to be analysed.
+///
+/// Every detector takes one. It holds the replay with the improved combo meter, and remembers the
+/// results that several detectors build on, so make one per replay and pass it around.
+#[derive(Debug)]
+pub struct Game<'a> {
+    replay: Cow<'a, Replay>,
+}
+
+impl<'a> Game<'a> {
+    #[must_use]
+    pub fn new(replay: &'a Replay) -> Self {
+        Self {
+            replay: improve_combo_meter(replay),
+        }
+    }
+
+    /// The replay, with combos counted the Smash Remix way whichever game it was played on.
+    #[must_use]
+    pub fn replay(&self) -> &Replay {
+        &self.replay
+    }
+
+    /// `None` if there is no such frame, or the port has no data on it.
+    pub(crate) fn port_data(&self, frame_index: usize, port: PortIndex) -> Option<&FramePortData> {
+        self.replay.frames.get(frame_index)?.port(port)
+    }
+
+    /// The same for the fighter's state.
+    pub(crate) fn state(&self, frame_index: usize, port: PortIndex) -> Option<&StateFrame> {
+        self.port_data(frame_index, port)?.state.as_ref()
+    }
+}
