@@ -18,6 +18,15 @@ pub use crate::angel_invincibility::{
     compute_angel_invincibility_events, compute_angel_invincibility_stats, AngelInvincibilityEvent,
     AngelInvincibilityEventKind, AngelInvincibilityStats, POST_DROP_INVULNERABILITY_FRAMES,
 };
+pub use crate::character_meta::{
+    compute_jigglypuff_fthrow_events, compute_jigglypuff_fthrow_stats,
+    compute_shield_pressure_events, compute_shield_pressure_stats,
+    get_jigglypuff_fthrow_situations, get_shield_pressure_situations, has_character_meta,
+    JigglypuffFThrowEvent, JigglypuffFThrowEventKind, JigglypuffFThrowOutcome,
+    JigglypuffFThrowSituation, JigglypuffFThrowStats, ShieldPressureEvent, ShieldPressureEventKind,
+    ShieldPressureOutcome, ShieldPressureSituation, ShieldPressureStats,
+    FTHROW_GRACE_WINDOW_FRAMES, SHIELD_PRESSURE_GRACE_WINDOW_FRAMES,
+};
 pub use crate::controller_input::{
     analysis_input, is_applied_input_derivable, is_cpu_port, raw_coverage, select_displayed_input,
     AnalysisInput, AnalysisInputStatus, DisplayedInput, InputNote, InputViewMode, RawCoverage,
