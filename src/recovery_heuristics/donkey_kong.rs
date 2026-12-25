@@ -20,7 +20,9 @@ const SPINNINGKONG_START_GRAVITY_MUL: f64 = 0.07;
 const SPINNINGKONG_END_GRAVITY_MUL: f64 = 1.0;
 const SPINNINGKONG_FALLSPECIAL_DRIFT: f64 = 1.0;
 const GRAVITY_SWITCH_FRAME: u32 = 57;
-const MOVE_DURATION_FRAMES: u32 = 73;
+/// The 100-frame animation (`941_FTDonkeyAnimSpinningKongAir.c`) changes status before its last
+/// physics step. The hitbox script ends at 73, but the move's physics carry on.
+const MOVE_DURATION_FRAMES: u32 = 99;
 /// The launch overwrites `vy`, so waiting can keep height that pressing at once would discard.
 const MAX_DELAY_FRAMES: u32 = 90;
 // Jump formula constants (`213_DonkeyMain.c`).
