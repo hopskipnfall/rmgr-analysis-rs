@@ -10,6 +10,7 @@ mod character_meta;
 mod character_sizes;
 mod character_specials;
 mod classified_situations;
+mod combine_stats;
 mod combo_meter;
 mod combos;
 mod controller_input;

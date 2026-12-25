@@ -12,6 +12,7 @@ mod character_meta;
 mod character_sizes;
 mod character_specials;
 mod classified_situations;
+mod combine_stats;
 mod combo_meter;
 mod combos;
 mod controller_input;
@@ -63,6 +64,10 @@ pub use attack_log::{
     AttackResult, AttackRole, FinishKind,
 };
 pub use classified_situations::SituationCategory;
+pub use combine_stats::{
+    combine_stats, compute_rates, compute_reason_differentials, merge_stats, CombinedAttacks,
+    CombinedStats, DerivedRates, GameToCombine, ReasonDifferential,
+};
 pub use combo_meter::improve_combo_meter;
 pub use desync_heuristic::DesyncSignal;
 pub use di::{DiCardinalDirection, DiRelativeDirection};
