@@ -14,6 +14,10 @@ pub use crate::character_specials::{
     JigglypuffSpecialType, KirbySpecialType, LinkSpecialType, MarioSpecialType, NessSpecialType,
     PikachuSpecialType, SamusSpecialType, YoshiSpecialType,
 };
+pub use crate::held_items::{
+    get_held_item_placement, get_item_world_position, is_heavy_item, is_item_hidden_action,
+    should_draw_link_special, should_draw_synthetic_held_item, HeldItemPlacement, ItemPosition,
+};
 pub use crate::ledge_grab_range::{
     ledge_grab_offset, LedgeGrabOffset, LEDGE_GRAB_PROXIMITY, LEDGE_GRAB_ZONE_WIDTH,
 };

@@ -14,6 +14,7 @@ mod desync_heuristic;
 mod di;
 #[allow(dead_code)] // until every module is ported
 mod game;
+mod held_items;
 #[allow(dead_code, unused_imports)] // until every module is ported
 mod js;
 mod ledge_grab_range;

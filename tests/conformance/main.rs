@@ -10,6 +10,7 @@ mod combo_meter;
 mod controller_input;
 mod desync_heuristic;
 mod di;
+mod held_items;
 mod ledge_grab_range;
 mod match_details;
 mod match_format;
