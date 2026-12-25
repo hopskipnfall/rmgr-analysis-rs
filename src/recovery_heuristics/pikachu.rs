@@ -26,8 +26,11 @@ const ANGLE_DIFF_MIN: f64 = (42.0 * PI) / 180.0;
 const VEL_BAK_MUL: f64 = 0.2;
 const END_WINDOW_FRAME: u32 = 9;
 const VEL_Y_DIV: f64 = 9.0;
-/// Length of the `SpecialAirHiEnd` animation (`2089_FTPikachuAnimUpSpecialAirEnd.c`).
-const END_ANIM_FRAMES: u32 = 46;
+/// `SpecialAirHiEnd` physics frames: the 46-frame animation
+/// (`2089_FTPikachuAnimUpSpecialAirEnd.c`) changes status before its last one.
+const END_ANIM_FRAMES: u32 = 45;
+/// Drift after the end window (`ftPikachuSpecialAirHiEndProcPhysics`).
+const END_DRIFT_MUL: f64 = 0.5;
 const FALLSPECIAL_DRIFT: f64 = 0.4;
 // Jump formula constants (`243_PikachuMain.c`).
 const JUMP_HEIGHT_MUL: f64 = 0.67;
@@ -155,6 +158,7 @@ fn friction_drift_bound(vx: f64) -> f64 {
 }
 
 const HELPLESS_SPEED_MAX: f64 = AIR_SPEED_MAX_X * FALLSPECIAL_DRIFT;
+const END_SPEED_MAX: f64 = AIR_SPEED_MAX_X * END_DRIFT_MUL;
 
 /// More than the frames from `(y, vy)` during which an outcome check can still fire.
 fn frames_above_outcome_floor(y: f64, vy: f64) -> f64 {
@@ -171,7 +175,7 @@ fn frames_above_outcome_floor(y: f64, vy: f64) -> f64 {
 
 /// More than the end window, end animation and a steered helpless fall can carry.
 fn tail_drift_bound(m: Motion) -> f64 {
-    friction_drift_bound(m.vx) + HELPLESS_SPEED_MAX * frames_above_outcome_floor(m.y, m.vy)
+    friction_drift_bound(m.vx) + END_SPEED_MAX * frames_above_outcome_floor(m.y, m.vy)
 }
 
 fn outcome_still_reachable(x: f64, drift_budget: f64) -> bool {
@@ -242,20 +246,40 @@ fn simulate_end_and_beyond(
     if !outcome_still_reachable(m.x, tail_drift_bound(m)) {
         return outcomes;
     }
+    // The rest of the end animation can be steered too, and the stick may change again once
+    // helpless.
+    for end_stick in HELPLESS_STICKS {
+        if outcomes.can_reach_ledge && outcomes.can_reach_stage {
+            break;
+        }
+        simulate_end_tail(&mut outcomes, m, end_stick);
+    }
+    outcomes
+}
+
+/// The end animation after the re-aim window with `end_stick` held, then every helpless fall.
+fn simulate_end_tail(outcomes: &mut RecoveryOutcomes, mut m: Motion, end_stick: f64) {
     for _ in END_WINDOW_FRAME..END_ANIM_FRAMES {
         if m.vy <= 0.0 && m.y < -CLIFFCATCH_Y {
-            return outcomes;
+            return;
         }
         m.vy = apply_gravity(m.vy, GRAVITY, TVEL_BASE);
-        m.vx = apply_friction(m.vx, AIR_FRICTION);
+        m.vx = clamp_air_vel_x_stick_range(
+            m.vx,
+            end_stick,
+            AIR_ACCEL * END_DRIFT_MUL,
+            END_SPEED_MAX,
+            AIR_FRICTION,
+        );
         if let (Some(outcome), _) = advance(&mut m, &HULL_PIKACHU, check) {
             outcomes.record(Some(outcome));
-            return outcomes;
+            return;
         }
         if m.y < DEATH_Y {
-            return outcomes;
+            return;
         }
     }
+    m.vx = clamp_magnitude(m.vx, HELPLESS_SPEED_MAX);
     let helpless = Helpless {
         gravity: GRAVITY,
         tvel: TVEL_BASE,
@@ -271,7 +295,6 @@ fn simulate_end_and_beyond(
         }
         outcomes.record(helpless.reaches(m, stick_x, check));
     }
-    outcomes
 }
 
 /// The usual double Quick Attack, a 45 degree zip and then a level one, tried before the full
