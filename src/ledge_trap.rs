@@ -108,7 +108,6 @@ pub(crate) fn build_recovery_map(game: &Game<'_>) -> Vec<Option<PortIndex>> {
 }
 
 /// The port getting up from the ledge on each frame, if any.
-#[allow(dead_code)] // until the neutral hits and match timeline are ported
 pub(crate) fn build_ledge_map(game: &Game<'_>) -> Vec<Option<PortIndex>> {
     let events = compute_ledge_trap_events(game).iter().map(|event| {
         let entered = event.kind == LedgeTrapEventKind::LedgeGetupEntered;

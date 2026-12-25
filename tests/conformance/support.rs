@@ -384,6 +384,12 @@ pub fn mock_frame(mock: &Value) -> Frame {
                         state[key] = json!(n as u32);
                     }
                 }
+                // Where a mock does not say, the TypeScript library goes by height, which a
+                // replay cannot leave open.
+                if state.get("grounded").is_none() {
+                    let y = state["positionY"].as_f64().unwrap_or(0.0);
+                    state["grounded"] = json!(y.abs() <= 5.0);
+                }
                 complete::<StateFrame>(&state)
             }),
         });

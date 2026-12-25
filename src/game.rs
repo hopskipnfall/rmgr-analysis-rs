@@ -9,6 +9,7 @@ use crate::combo_meter::improve_combo_meter;
 use crate::combos::Combo;
 use crate::edge_guard::EdgeGuardEvent;
 use crate::ledge_trap::LedgeTrapEvent;
+use crate::neutral_hits::NeutralHitEvent;
 use crate::position::Recoveries;
 use crate::recovery_verdicts::VerdictSpan;
 
@@ -27,6 +28,7 @@ pub struct Game<'a> {
     pub(crate) recoveries: OnceLock<Option<Recoveries>>,
     pub(crate) combos: OnceLock<Vec<Combo>>,
     pub(crate) kill_combos: OnceLock<Vec<Combo>>,
+    pub(crate) neutral_hit_events: OnceLock<Vec<NeutralHitEvent>>,
 }
 
 #[allow(dead_code)] // until every module is ported
@@ -43,6 +45,7 @@ impl<'a> Game<'a> {
             recoveries: OnceLock::new(),
             combos: OnceLock::new(),
             kill_combos: OnceLock::new(),
+            neutral_hit_events: OnceLock::new(),
         }
     }
 
