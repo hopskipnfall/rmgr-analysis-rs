@@ -7,6 +7,7 @@ mod game;
 mod js;
 mod stage_data;
 mod stage_geometry;
+mod stage_surfaces;
 
 pub mod drawing;
 
@@ -15,4 +16,9 @@ pub use game::Game;
 pub use stage_data::{stage_data_name, STAGE_IDS};
 pub use stage_geometry::{
     stage_blast_zone, supports_neutral_analysis, BlastZoneSpec, LedgePoint, LedgeSide, StageVertex,
+    SurfaceKind,
+};
+pub use stage_surfaces::{
+    distance_to_blast_zone, distance_to_ledge, get_ledges, get_surfaces, surface_below,
+    BlastZoneDistance, BlastZoneSide, LedgeDistance, StageSurface, SurfacePoint,
 };
