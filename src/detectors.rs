@@ -39,10 +39,18 @@ pub use crate::desync_heuristic::{
 pub use crate::di::{
     calculate_di_frames, calculate_hit_di, calculate_hitlag_frames, check_di_activation,
     classify_di_cardinal, classify_di_relative, di_stick_displacement_factor,
-    extract_all_hits_with_di, DICardinalDirection, DIDisplacement, DIInputUnavailable, DIPosition,
-    DIRelativeDirection, DISingleStickInput, DITheoreticalDisplacement, GameRegionVersion,
-    HitDIResult, HitlagOptions, HitlagTargetState, DI_DEADZONE_STICK, DI_MIN_MAGNITUDE,
-    DI_STICK_MAX,
+    extract_all_hits_with_di, DIPosition, DISingleStickInput, DITheoreticalDisplacement,
+    DiCardinalDirection, DiDisplacement, DiInputUnavailable, DiRelativeDirection,
+    GameRegionVersion, HitDiResult, HitlagOptions, HitlagTargetState, DI_DEADZONE_STICK,
+    DI_MIN_MAGNITUDE, DI_STICK_MAX,
+};
+pub use crate::edge_guard::{
+    compute_edge_guard_events, compute_edge_guard_stats, is_hitstun_state, EdgeGuardEvent,
+    EdgeGuardEventKind, EdgeGuardStats,
+};
+pub use crate::ledge_trap::{
+    compute_ledge_trap_events, compute_ledge_trap_stats, LedgeTrapEvent, LedgeTrapEventKind,
+    LedgeTrapStats,
 };
 pub use crate::match_format::{
     format_for, recorded_rules, replay_format, rom_region, MatchFormat, RomRegion, Rules,

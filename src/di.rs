@@ -66,7 +66,7 @@ impl Default for HitlagOptions {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "kebab-case"))]
-pub enum DICardinalDirection {
+pub enum DiCardinalDirection {
     Neutral,
     Up,
     Down,
@@ -82,7 +82,7 @@ pub enum DICardinalDirection {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "kebab-case"))]
-pub enum DIRelativeDirection {
+pub enum DiRelativeDirection {
     Neutral,
     Away,
     In,
@@ -98,7 +98,7 @@ pub enum DIRelativeDirection {
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "lowercase"))]
-pub enum DIInputUnavailable {
+pub enum DiInputUnavailable {
     /// A CPU whose AI output is not recorded.
     Cpu,
     /// A Remix D-pad setting that the derivation cannot model.
@@ -131,7 +131,7 @@ pub struct DIPosition {
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
-pub struct DIDisplacement {
+pub struct DiDisplacement {
     pub dx: f64,
     pub dy: f64,
     pub distance: f64,
@@ -152,7 +152,7 @@ pub struct DITheoreticalDisplacement {
 #[derive(Debug, Clone, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
-pub struct HitDIResult {
+pub struct HitDiResult {
     pub id: String,
     pub hit_frame_index: usize,
     pub hit_frame_number: i32,
@@ -167,15 +167,15 @@ pub struct HitDIResult {
     /// The number of DI activations during hitlag.
     pub input_count: u32,
     /// When set, `inputs` is empty and `input_count` is 0, which means "unknown", not "no DI".
-    pub input_unavailable: Option<DIInputUnavailable>,
+    pub input_unavailable: Option<DiInputUnavailable>,
     pub inputs: Vec<DISingleStickInput>,
     pub start_pos: DIPosition,
     /// The position on leaving hitlag, before knockback starts.
     pub end_pos: DIPosition,
-    pub displacement: DIDisplacement,
+    pub displacement: DiDisplacement,
     pub theoretical_displacement: DITheoreticalDisplacement,
-    pub cardinal: DICardinalDirection,
-    pub relative: DIRelativeDirection,
+    pub cardinal: DiCardinalDirection,
+    pub relative: DiRelativeDirection,
     /// 0-100, the actual DI against the theoretical maximum.
     pub efficiency: u32,
 }
@@ -248,8 +248,8 @@ pub fn check_di_activation(prev_x: f64, prev_y: f64, curr_x: f64, curr_y: f64) -
 
 /// The nearest of eight directions, with +Y up. Movement shorter than `min_dist` is neutral.
 #[must_use]
-pub fn classify_di_cardinal(dx: f64, dy: f64, min_dist: f64) -> DICardinalDirection {
-    use DICardinalDirection as D;
+pub fn classify_di_cardinal(dx: f64, dy: f64, min_dist: f64) -> DiCardinalDirection {
+    use DiCardinalDirection as D;
 
     if hypot(dx, dy) < min_dist {
         return D::Neutral;
@@ -276,16 +276,16 @@ pub fn classify_di_relative(
     victim_x: f64,
     attacker_x: Option<f64>,
     min_dist: f64,
-) -> DIRelativeDirection {
-    use DIRelativeDirection as D;
+) -> DiRelativeDirection {
+    use DiRelativeDirection as D;
 
     if hypot(dx, dy) < min_dist {
         return D::Neutral;
     }
     let Some(attacker_x) = attacker_x else {
         return match classify_di_cardinal(dx, dy, min_dist) {
-            DICardinalDirection::Up => D::Up,
-            DICardinalDirection::Down => D::Down,
+            DiCardinalDirection::Up => D::Up,
+            DiCardinalDirection::Down => D::Down,
             _ => D::Neutral,
         };
     };
@@ -365,7 +365,7 @@ pub fn calculate_hit_di(
     hit_frame_index: usize,
     victim_port: PortIndex,
     attacker_port: Option<PortIndex>,
-) -> Option<HitDIResult> {
+) -> Option<HitDiResult> {
     let start_frame = replay.frames.get(hit_frame_index)?;
     let prev_frame = replay.frames.get(hit_frame_index.checked_sub(1)?)?;
     let start = state_of(start_frame, victim_port)?;
@@ -427,8 +427,8 @@ pub fn calculate_hit_di(
 
     // DI is what the game applied, whatever the display shows.
     let input_unavailable = match input_of(replay, start_frame, victim_port).status {
-        AnalysisInputStatus::Cpu => Some(DIInputUnavailable::Cpu),
-        AnalysisInputStatus::Unavailable => Some(DIInputUnavailable::Dpad),
+        AnalysisInputStatus::Cpu => Some(DiInputUnavailable::Cpu),
+        AnalysisInputStatus::Unavailable => Some(DiInputUnavailable::Dpad),
         AnalysisInputStatus::Ok => None,
     };
     let prev_input = input_of(replay, prev_frame, victim_port);
@@ -520,7 +520,7 @@ pub fn calculate_hit_di(
     )
     .min(100.0) as u32;
 
-    Some(HitDIResult {
+    Some(HitDiResult {
         id: format!("di-{victim_port}-{hit_frame_index}"),
         hit_frame_index,
         hit_frame_number: start_frame.frame,
@@ -540,7 +540,7 @@ pub fn calculate_hit_di(
             x: start_pos.x + dx,
             y: start_pos.y + dy,
         },
-        displacement: DIDisplacement {
+        displacement: DiDisplacement {
             dx,
             dy,
             distance,
@@ -560,7 +560,7 @@ pub fn calculate_hit_di(
 
 /// The DI of every hit in the replay that could be DI'd.
 #[must_use]
-pub fn extract_all_hits_with_di(replay: &Replay) -> Vec<HitDIResult> {
+pub fn extract_all_hits_with_di(replay: &Replay) -> Vec<HitDiResult> {
     let mut results = Vec::new();
     let seated = get_seated_ports(replay);
     if seated.len() < 2 {
