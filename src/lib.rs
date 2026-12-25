@@ -38,6 +38,7 @@ mod micro_stats;
 mod neutral_heatmap;
 mod neutral_hits;
 mod neutral_moves;
+mod play_by_play;
 mod position;
 mod quick_attack;
 mod recovery_heuristics;
@@ -76,6 +77,12 @@ pub use match_timeline::AdvantageSpan;
 pub use micro_stats::{MicroStatCounts, MicroStatId};
 pub use neutral_hits::{NeutralInteractionOutcome, NeutralOpeningReason, NeutralOpeningZone};
 pub use neutral_moves::NeutralMoveId;
+pub use play_by_play::{
+    analyze_match, AerialLandingPlay, AnalysisPart, AnalyzeOptions, ComboGapPlay, ComboGapSource,
+    ComboPlay, DesyncResult, EdgeGuardOutcome, EdgeGuardPlay, FighterSupport, HitDiPlay,
+    LedgeTrapOutcome, LedgeTrapPlay, MatchAnalysis, MatchSupport, NeutralHitPlay, PartSupport,
+    PlayEvent, PlayEventKind, PortStats, StockFinisher, StockLossPlay, UnsupportedReason,
+};
 pub use position::{get_stage_position, is_in_recovery_position, is_recovering, StagePosition};
 pub use recovery_heuristics::RecoveryVerdict;
 pub use stage_data::{stage_data_name, STAGE_IDS};

@@ -451,23 +451,3 @@ fn mock_replay(mock: &Value) -> Replay {
     }
     replay
 }
-
-/// Compares the events of one kind in a sample replay's whole analysis.
-pub fn check_events(name: &str, kind: &str, actual: Vec<Value>) {
-    let analysis: Value =
-        serde_json::from_str(&read_gz(&format!("analyses/{name}.json.gz"))).unwrap();
-    let expected: Vec<Value> = analysis["events"]
-        .as_array()
-        .unwrap()
-        .iter()
-        .filter(|event| event["kind"] == kind)
-        .cloned()
-        .collect();
-    let diff = difference(
-        &Value::Array(expected),
-        &Value::Array(actual),
-        EXACT,
-        "events",
-    );
-    assert_eq!(diff, None, "{name}: {kind}");
-}
