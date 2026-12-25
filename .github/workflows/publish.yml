@@ -1,0 +1,61 @@
+name: Publish
+
+on:
+  release:
+    types: [published]
+
+env:
+  CARGO_TERM_COLOR: always
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt, clippy
+
+      - name: Set crate version from release tag
+        env:
+          RELEASE_TAG: ${{ github.event.release.tag_name }}
+        run: |
+          if [[ ! "${RELEASE_TAG}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.-]+)?$ ]]; then
+            echo "Release tag (${RELEASE_TAG}) must be semver prefixed with 'v' (e.g. v0.2.0 or v0.2.0-alpha.1)." >&2
+            exit 1
+          fi
+          VERSION="${RELEASE_TAG#v}"
+          python3 -c '
+          import pathlib, re, sys
+          version = sys.argv[1]
+          path = pathlib.Path("Cargo.toml")
+          text = path.read_text(encoding="utf-8")
+          updated, n = re.subn(r"(?m)^version\s*=\s*\"[^\"]+\"", f"version = \"{version}\"", text, count=1)
+          assert n == 1, "failed to update version in Cargo.toml"
+          path.write_text(updated, encoding="utf-8")
+          ' "${VERSION}"
+
+      - name: Verify formatting, lints, tests, and docs
+        run: |
+          cargo fmt --check
+          cargo clippy --all-targets --all-features -- -D warnings
+          cargo clippy --all-targets --no-default-features -- -D warnings
+          cargo test --no-default-features
+          cargo test --all-features
+          RUSTDOCFLAGS="-D warnings" cargo doc --no-deps --all-features
+
+      # Uses crates.io Trusted Publishing (OIDC) — configure under
+      # crates.io -> rmgr-analysis -> Settings -> Trusted Publishing (workflow: publish.yml).
+      - name: Authenticate with crates.io
+        id: auth
+        uses: rust-lang/crates-io-auth-action@v1
+
+      - name: Publish to crates.io
+        env:
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: cargo publish --allow-dirty

@@ -1,0 +1,6 @@
+/target
+Cargo.lock
+*.rmgr
+*.krec
+# These are test data; other replays stay out.
+!/fixtures/replays/*.rmgr

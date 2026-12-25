@@ -1,0 +1,38 @@
+[package]
+name = "rmgr-analysis"
+version = "0.0.0"
+edition = "2021"
+rust-version = "1.82"
+license = "Apache-2.0"
+repository = "https://github.com/hopskipnfall/rmgr-analysis-rs"
+description = "Turns an .rmgr Smash 64 replay into a play-by-play, stats and recovery verdicts"
+readme = "README.md"
+keywords = ["rmgr", "smash64", "smash-remix", "replay", "analysis"]
+categories = ["games"]
+exclude = ["/fixtures", "/tests", "/.github"]
+
+[features]
+default = []
+serde = ["dep:serde"]
+
+[dependencies]
+libm = "0.2"
+rmgr = "0.1"
+serde = { version = "1", features = ["derive"], optional = true }
+
+[dev-dependencies]
+flate2 = "1"
+rmgr = { version = "0.1", features = ["serde"] }
+serde_json = { version = "1", features = ["float_roundtrip"] }
+
+[[test]]
+name = "conformance"
+path = "tests/conformance/main.rs"
+required-features = ["serde"]
+
+[profile.test]
+opt-level = 2
+
+[[example]]
+name = "analyze"
+required-features = ["serde"]
