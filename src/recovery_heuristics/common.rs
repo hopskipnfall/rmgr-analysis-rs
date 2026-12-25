@@ -5,7 +5,6 @@ use std::sync::LazyLock;
 use super::RecoveryVerdict;
 use crate::js::{hypot, sign};
 
-// from stage_geometry
 const DREAM_LAND_RIGHT_SLOPE: [Point; 5] = [
     Point::new(2318.0, 0.0),
     Point::new(2307.0, -124.0),

@@ -1,5 +1,5 @@
 #![forbid(unsafe_code)]
-//! Game analysis for Smash 64 replays.
+#![doc = include_str!("../README.md")]
 
 mod action_states;
 mod aerial_landings;

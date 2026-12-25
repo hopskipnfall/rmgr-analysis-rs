@@ -32,3 +32,7 @@ required-features = ["serde"]
 
 [profile.test]
 opt-level = 2
+
+[[example]]
+name = "analyze"
+required-features = ["serde"]
