@@ -11,11 +11,12 @@ const PORTED: &[i64] = &[
     0x03, 0x24, // Samus
     0x02, 0x2c, // Donkey Kong
     0x01, 0x29, // Fox
+    0x09, 0x32, // Pikachu
 ];
 
 #[test]
 fn recovery_heuristics() {
-    // The primitives are checked by the unit tests beside them.
+    // The primitives and Pikachu's search are checked by the unit tests beside them.
     let skipped = [
         "applyFriction",
         "applyGravity",
