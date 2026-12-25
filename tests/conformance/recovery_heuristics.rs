@@ -10,6 +10,7 @@ const PORTED: &[i64] = &[
     0x05, 0x27, // Link
     0x03, 0x24, // Samus
     0x02, 0x2c, // Donkey Kong
+    0x01, 0x29, // Fox
 ];
 
 #[test]
