@@ -35,6 +35,10 @@ pub use crate::edge_guard::{
     compute_edge_guard_events, compute_edge_guard_stats, is_hitstun_state, EdgeGuardEvent,
     EdgeGuardEventKind, EdgeGuardStats,
 };
+pub use crate::edge_guard_situations::{
+    find_edge_guard_situations, jumps_at_recovery_start, EdgeGuardSituation,
+    RecoveryTrajectoryPoint, SituationOutcome,
+};
 pub use crate::ledge_trap::{
     compute_ledge_trap_events, compute_ledge_trap_stats, LedgeTrapEvent, LedgeTrapEventKind,
     LedgeTrapStats,

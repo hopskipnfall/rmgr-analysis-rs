@@ -11,6 +11,7 @@ mod combo_meter;
 mod controller_input;
 mod desync_heuristic;
 mod edge_guard;
+mod edge_guard_situations;
 #[allow(dead_code)] // until every module is ported
 mod game;
 #[allow(dead_code, unused_imports)] // until every module is ported
