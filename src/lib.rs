@@ -1,12 +1,17 @@
 #![forbid(unsafe_code)]
 //! Game analysis for Smash 64 replays.
 
+mod action_states;
 mod analysis_version;
+mod attacks;
+mod character_sizes;
+mod character_specials;
 mod combo_meter;
 mod controller_input;
 mod game;
 #[allow(dead_code, unused_imports)] // until every module is ported
 mod js;
+mod ledge_grab_range;
 mod match_details;
 #[allow(dead_code)] // until every module is ported
 mod match_end;
@@ -18,6 +23,7 @@ mod stage_surfaces;
 pub mod detectors;
 pub mod drawing;
 
+pub use action_states::DeathDirection;
 pub use analysis_version::ANALYSIS_VERSION;
 pub use combo_meter::improve_combo_meter;
 pub use game::Game;

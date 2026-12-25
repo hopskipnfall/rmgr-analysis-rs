@@ -29,6 +29,7 @@ pub fn read_gz(path: &str) -> String {
 }
 
 /// Names of the sample replays.
+#[allow(dead_code)] // until every module is ported
 pub fn fixture_names() -> Vec<String> {
     let mut names: Vec<_> = fs::read_dir(fixture_path("replays"))
         .unwrap()

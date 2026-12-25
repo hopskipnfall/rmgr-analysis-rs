@@ -1,5 +1,19 @@
 //! Single detectors, for running one by itself.
 
+pub use crate::action_states::{
+    get_death_direction, is_any_clang_state, is_any_tech_state, is_clang_recoil_state,
+    is_clang_state, is_dash_attack_state, is_dash_or_run_state, is_dizzy_state, is_dk_charging,
+    is_dsmash_state, is_dtilt_state, is_egg_encased_state, is_fire_fox_flight_state,
+    is_fsmash_state, is_grabbed_state, is_ground_tech_in_place_state, is_idle_state,
+    is_jump_action_state, is_ledge_attack_state, is_light_landing_state, is_missed_tech_state,
+    is_normal_roll_state, is_quick_attack_landing_state, is_quick_attack_state,
+    is_quick_ledge_attack_state, is_revive_state, is_roll_forward, is_samus_charging,
+    is_shield_break_action_state, is_shield_break_fly_state, is_shield_drop_state, is_sleep_state,
+    is_slow_ledge_attack_state, is_special_landing_lag_state, is_special_state, is_taunt_state,
+    is_tech_in_place_state, is_teeter_state, is_turn_state, is_usmash_state, is_utilt_state,
+    is_vulnerable_stun_state, is_walk_state, is_yoshi_shield_invincible_state, DeathDirection,
+    REVIVE2_ACTION_STATE_ID, SHIELD_BREAK_FLY_ACTION_STATE_ID,
+};
 pub use crate::controller_input::{
     analysis_input, is_applied_input_derivable, is_cpu_port, raw_coverage, select_displayed_input,
     AnalysisInput, AnalysisInputStatus, DisplayedInput, InputNote, InputViewMode, RawCoverage,

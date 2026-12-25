@@ -1,5 +1,22 @@
 //! Shapes, sizes and boundaries for apps that draw a replay. They are not for judging play.
 
+pub use crate::attacks::{
+    can_angle_attack, get_attack_info, AttackDirection, AttackInfo, AttackType, LedgeAttackSpeed,
+};
+pub use crate::character_sizes::{character_size, CharacterSize, VARIANT_TO_BASE_ID};
+pub use crate::character_specials::{
+    get_dk_special_type, get_falcon_special_type, get_fox_flight_angle, get_fox_special_type,
+    get_jigglypuff_special_type, get_kirby_special_type, get_link_special_type,
+    get_mario_special_type, get_ness_special_type, get_pikachu_special_type,
+    get_samus_special_type, get_yoshi_special_type, is_bowser_character, is_donkey_kong_like,
+    is_falcon_character, is_fox_like, is_link_like, is_lucas_character, is_luigi_like,
+    is_mario_like, is_ness_like, is_samus_like, DkSpecialType, FalconSpecialType, FoxSpecialType,
+    JigglypuffSpecialType, KirbySpecialType, LinkSpecialType, MarioSpecialType, NessSpecialType,
+    PikachuSpecialType, SamusSpecialType, YoshiSpecialType,
+};
+pub use crate::ledge_grab_range::{
+    ledge_grab_offset, LedgeGrabOffset, LEDGE_GRAB_PROXIMITY, LEDGE_GRAB_ZONE_WIDTH,
+};
 pub use crate::stage_data::{
     stage_data, stage_data_name, StageData, StageLine, StageLineKind, STAGE_IDS,
 };
