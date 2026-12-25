@@ -6,6 +6,7 @@ use rmgr::{FramePortData, PortIndex, Replay, StateFrame};
 use crate::aerial_landings::AerialLanding;
 use crate::classified_situations::ClassifiedSituation;
 use crate::combo_meter::improve_combo_meter;
+use crate::combos::Combo;
 use crate::edge_guard::EdgeGuardEvent;
 use crate::ledge_trap::LedgeTrapEvent;
 use crate::position::Recoveries;
@@ -24,6 +25,8 @@ pub struct Game<'a> {
     pub(crate) verdict_spans: OnceLock<Vec<VerdictSpan>>,
     pub(crate) classified_situations: OnceLock<Vec<ClassifiedSituation>>,
     pub(crate) recoveries: OnceLock<Option<Recoveries>>,
+    pub(crate) combos: OnceLock<Vec<Combo>>,
+    pub(crate) kill_combos: OnceLock<Vec<Combo>>,
 }
 
 #[allow(dead_code)] // until every module is ported
@@ -38,6 +41,8 @@ impl<'a> Game<'a> {
             verdict_spans: OnceLock::new(),
             classified_situations: OnceLock::new(),
             recoveries: OnceLock::new(),
+            combos: OnceLock::new(),
+            kill_combos: OnceLock::new(),
         }
     }
 

@@ -10,6 +10,7 @@ mod character_sizes;
 mod character_specials;
 mod classified_situations;
 mod combo_meter;
+mod combos;
 mod controller_input;
 mod desync_heuristic;
 mod di;

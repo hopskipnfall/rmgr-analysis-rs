@@ -39,6 +39,11 @@ pub use crate::classified_situations::{
     EdgeGuardEffectivenessScores, EdgeGuardEffectivenessTier, SituationCategory,
     EDGE_GUARD_EFFECTIVENESS_SCORE,
 };
+pub use crate::combos::{
+    compute_combo_escape_gaps, compute_combos, compute_kill_combos, compute_roll_escape_gaps,
+    count_attacks, join_combos_across_gaps, Combo, ComboEscapeGap, KillCombo, COMBO_GAP_MAX_FRAMES,
+    COMBO_JUMP_LEAD_IN_FRAMES,
+};
 pub use crate::controller_input::{
     analysis_input, is_applied_input_derivable, is_cpu_port, raw_coverage, select_displayed_input,
     AnalysisInput, AnalysisInputStatus, DisplayedInput, InputNote, InputViewMode, RawCoverage,
