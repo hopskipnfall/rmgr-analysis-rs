@@ -113,14 +113,23 @@ pub fn format_for(character_ids: &[u8], rules: Rules, native: Option<RomRegion>)
 /// [`format_for`] the players of a replay.
 #[must_use]
 pub fn replay_format(replay: &Replay) -> MatchFormat {
+    // Without match settings the fighters are unknown, so only the game itself can say.
+    let Some(settings) = &replay.match_settings else {
+        return match rom_region(replay) {
+            Some(RomRegion::J) => MatchFormat::J,
+            Some(RomRegion::U) => MatchFormat::U,
+            None if replay.header.good_name.to_lowercase().contains("remix") => MatchFormat::Remix,
+            None => MatchFormat::Unknown,
+        };
+    };
     let ids: Vec<u8> = get_seated_ports(replay)
         .into_iter()
         .map(|port| {
             // An unknown character counts as a Remix one.
-            replay
-                .match_settings
-                .as_ref()
-                .and_then(|s| s.character_id.get(usize::from(port)).copied())
+            settings
+                .character_id
+                .get(usize::from(port))
+                .copied()
                 .unwrap_or(u8::MAX)
         })
         .collect();
