@@ -31,6 +31,14 @@ pub use crate::character_meta::{
     ShieldPressureOutcome, ShieldPressureSituation, ShieldPressureStats,
     FTHROW_GRACE_WINDOW_FRAMES, SHIELD_PRESSURE_GRACE_WINDOW_FRAMES,
 };
+pub use crate::classified_situations::{
+    average_edge_guard_effectiveness, compute_classified_situation_events,
+    compute_classified_situations, edge_guard_effectiveness_grade, edge_guard_effectiveness_score,
+    edge_guard_effectiveness_tier, hopeless_entered_frame_indices, ClassifiedSituation,
+    ClassifiedSituationEvent, ClassifiedSituationEventKind, EdgeGuardEffectivenessGrade,
+    EdgeGuardEffectivenessScores, EdgeGuardEffectivenessTier, SituationCategory,
+    EDGE_GUARD_EFFECTIVENESS_SCORE,
+};
 pub use crate::controller_input::{
     analysis_input, is_applied_input_derivable, is_cpu_port, raw_coverage, select_displayed_input,
     AnalysisInput, AnalysisInputStatus, DisplayedInput, InputNote, InputViewMode, RawCoverage,
@@ -52,6 +60,10 @@ pub use crate::edge_guard::{
     compute_edge_guard_events, compute_edge_guard_stats, is_hitstun_state, EdgeGuardEvent,
     EdgeGuardEventKind, EdgeGuardStats,
 };
+pub use crate::edge_guard_situations::{
+    find_edge_guard_situations, jumps_at_recovery_start, EdgeGuardSituation,
+    RecoveryTrajectoryPoint, SituationOutcome,
+};
 pub use crate::ledge_trap::{
     compute_ledge_trap_events, compute_ledge_trap_stats, LedgeTrapEvent, LedgeTrapEventKind,
     LedgeTrapStats,
@@ -63,4 +75,8 @@ pub use crate::micro_stats::{compute_micro_stats, MicroStatCounts, MicroStatId};
 pub use crate::neutral_moves::{
     classify_action_state_to_move, is_missed_z_cancel_state, missed_z_cancel_aerial_move,
     NeutralMoveId,
+};
+pub use crate::recovery_verdicts::{
+    compute_recovery_verdict_frames, compute_recovery_verdict_spans, RecoveryVerdictEventKind,
+    RecoveryVerdictFrame, VerdictSpan,
 };

@@ -4,9 +4,12 @@ use std::sync::OnceLock;
 use rmgr::{FramePortData, PortIndex, Replay, StateFrame};
 
 use crate::aerial_landings::AerialLanding;
+use crate::classified_situations::ClassifiedSituation;
 use crate::combo_meter::improve_combo_meter;
 use crate::edge_guard::EdgeGuardEvent;
 use crate::ledge_trap::LedgeTrapEvent;
+use crate::position::Recoveries;
+use crate::recovery_verdicts::VerdictSpan;
 
 /// One recorded match, ready to be analysed.
 ///
@@ -18,6 +21,9 @@ pub struct Game<'a> {
     pub(crate) aerial_landings: OnceLock<Vec<AerialLanding>>,
     pub(crate) edge_guard_events: OnceLock<Vec<EdgeGuardEvent>>,
     pub(crate) ledge_trap_events: OnceLock<Vec<LedgeTrapEvent>>,
+    pub(crate) verdict_spans: OnceLock<Vec<VerdictSpan>>,
+    pub(crate) classified_situations: OnceLock<Vec<ClassifiedSituation>>,
+    pub(crate) recoveries: OnceLock<Option<Recoveries>>,
 }
 
 #[allow(dead_code)] // until every module is ported
@@ -29,6 +35,9 @@ impl<'a> Game<'a> {
             aerial_landings: OnceLock::new(),
             edge_guard_events: OnceLock::new(),
             ledge_trap_events: OnceLock::new(),
+            verdict_spans: OnceLock::new(),
+            classified_situations: OnceLock::new(),
+            recoveries: OnceLock::new(),
         }
     }
 
