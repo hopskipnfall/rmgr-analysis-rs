@@ -14,7 +14,9 @@ const SCREWATTACK_VEL_Y_BASE: f64 = 62.0;
 const SCREWATTACK_DRIFT_MUL: f64 = 0.5;
 const SCREWATTACK_DRIFT_CLAMP: f64 = 20.0;
 const FALLSPECIAL_DRIFT: f64 = 0.66;
-const MOVE_DURATION_FRAMES: u32 = 32;
+/// The 48-frame animation (`1098_FTSamusAnimScrewAttackAir.c`) changes status before its last
+/// physics step.
+const MOVE_DURATION_FRAMES: u32 = 47;
 /// The launch overwrites `vy`, so waiting can keep height that pressing at once would discard.
 const MAX_DELAY_FRAMES: u32 = 90;
 // Jump formula constants (`217_SamusMain.c`).
