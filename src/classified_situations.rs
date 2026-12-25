@@ -437,7 +437,7 @@ pub fn average_edge_guard_effectiveness(
         .filter_map(edge_guard_effectiveness_score)
         .collect();
     let total: f64 = scores.iter().map(|&s| f64::from(s)).sum();
-    (!scores.is_empty()).then(|| total / scores.len() as f64)
+    (!scores.is_empty()).then_some(total / scores.len() as f64)
 }
 
 /// A letter for an average score.

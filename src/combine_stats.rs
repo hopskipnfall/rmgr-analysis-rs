@@ -349,11 +349,11 @@ pub struct DerivedRates {
 const FRAMES_PER_MINUTE: f64 = 60.0 * 60.0;
 
 fn ratio(num: f64, den: f64) -> Option<f64> {
-    (den > 0.0).then(|| num / den)
+    (den > 0.0).then_some(num / den)
 }
 
 fn percent(num: f64, den: f64) -> Option<f64> {
-    (den > 0.0).then(|| (num / den) * 100.0)
+    (den > 0.0).then_some((num / den) * 100.0)
 }
 
 #[must_use]

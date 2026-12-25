@@ -302,6 +302,7 @@ impl Search {
         // The first frame that may meet the underside, and the boxes before and after it.
         let mut hull_step = None;
 
+        #[allow(clippy::needless_range_loop)] // `k` is a frame number, not only an index
         for k in 1..=PKT2_FRAMES {
             let dist = PKT2_STEPS.dist[k];
             let at = Area {
@@ -496,6 +497,7 @@ impl Search {
             }
         }
 
+        #[allow(clippy::needless_range_loop)] // `h` is a frame number, not only an index
         for h in PKT_JIBAKU_DELAY..=max_k - PKT_START_FRAMES {
             if self.tally.done() {
                 return;
