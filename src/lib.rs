@@ -27,6 +27,7 @@ mod match_end;
 mod match_format;
 #[allow(dead_code)] // until its callers are ported
 mod neutral_moves;
+mod quick_attack;
 mod recovery_heuristics;
 mod stage_data;
 mod stage_geometry;

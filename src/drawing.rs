@@ -29,6 +29,7 @@ pub use crate::ledge_grab::{
 pub use crate::ledge_grab_range::{
     ledge_grab_offset, LedgeGrabOffset, LEDGE_GRAB_PROXIMITY, LEDGE_GRAB_ZONE_WIDTH,
 };
+pub use crate::quick_attack::{extract_all_quick_attack_paths, QuickAttackPath, QuickAttackPoint};
 pub use crate::stage_data::{
     stage_data, stage_data_name, StageData, StageLine, StageLineKind, STAGE_IDS,
 };

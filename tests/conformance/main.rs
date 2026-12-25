@@ -18,6 +18,7 @@ mod ledge_grab_range;
 mod match_details;
 mod match_format;
 mod neutral_moves;
+mod quick_attack;
 mod recovery_heuristics;
 mod stage_data;
 mod stage_geometry;
