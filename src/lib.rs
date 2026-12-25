@@ -3,8 +3,23 @@
 
 mod combo_meter;
 mod game;
-#[allow(dead_code)] // until every module is ported
+#[allow(dead_code, unused_imports)] // until every module is ported
 mod js;
+#[allow(dead_code)] // until its callers are ported
+mod neutral_moves;
+#[cfg(all(test, feature = "serde"))]
+#[allow(dead_code)]
+#[path = "../tests/conformance/support.rs"]
+mod test_support;
 
 pub use combo_meter::improve_combo_meter;
 pub use game::Game;
+pub use neutral_moves::NeutralMoveId;
+
+/// Single detectors, for running one by itself.
+pub mod detectors {
+    pub use crate::neutral_moves::{
+        classify_action_state_to_move, is_missed_z_cancel_state, missed_z_cancel_aerial_move,
+        NeutralMoveId,
+    };
+}

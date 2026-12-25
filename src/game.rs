@@ -13,6 +13,7 @@ pub struct Game<'a> {
     replay: Cow<'a, Replay>,
 }
 
+#[allow(dead_code)] // until every module is ported
 impl<'a> Game<'a> {
     #[must_use]
     pub fn new(replay: &'a Replay) -> Self {
