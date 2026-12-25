@@ -8,6 +8,7 @@ const PORTED: &[i64] = &[
     0x06, 0x31, // Yoshi
     0x0a, 0x2e, // Jigglypuff
     0x05, 0x27, // Link
+    0x03, 0x24, // Samus
 ];
 
 #[test]
