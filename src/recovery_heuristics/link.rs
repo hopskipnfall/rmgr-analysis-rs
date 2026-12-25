@@ -30,7 +30,9 @@ const SPINATTACK_AIR_DRIFT_MUL: f64 = 0.5;
 /// Gravity is full from the motion script's `SetFlag1`, at animation frame 12
 /// (`224_LinkMainMotion.c`).
 const SPINATTACK_GRAVITY_SWITCH_FRAME: u32 = 12;
-const SPINATTACK_DURATION_FRAMES: u32 = 161;
+/// `SpecialAirHi` frames before `FallSpecial`: the 100-frame animation
+/// (`1250_FTLinkAnimUpSpecialAir.c`) changes status before its last physics step.
+const SPINATTACK_DURATION_FRAMES: u32 = 99;
 const MAX_DELAY_FRAMES: u32 = 90;
 // Jump formula constants (`225_LinkMain.c`).
 const JUMP_HEIGHT_MUL: f64 = 0.7;
