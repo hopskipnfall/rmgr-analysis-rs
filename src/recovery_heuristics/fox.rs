@@ -13,7 +13,10 @@ const AIR_ACCEL: f64 = 0.03;
 const AIR_SPEED_MAX_X: f64 = 36.0;
 const CLIFFCATCH_X: f64 = 400.0;
 const CLIFFCATCH_Y: f64 = 400.0;
-const LAUNCH_DELAY: u32 = 35;
+/// Physics frames from activation to the dash: 7 of `SpecialAirHiStart` (the 8-frame animation,
+/// `785_FTFoxAnimFireFoxStartAerial.c`), then `FTFOX_FIREFOX_LAUNCH_DELAY` = 35 of `Hold`. The
+/// gravity delay runs across both.
+const LAUNCH_DELAY: u32 = 42;
 const GRAVITY_DELAY: u32 = 15;
 const HOLD_GRAVITY: f64 = 0.5;
 const FIREFOX_VEL: f64 = 115.0;
