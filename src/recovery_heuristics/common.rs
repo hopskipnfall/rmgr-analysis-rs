@@ -480,6 +480,35 @@ pub(super) fn outcome_this_frame(
     }
 }
 
+/// Moves `m` by one frame's `dy` and its `vx` against the underside, returning what `check`
+/// finds in the step from the previous position. A step from above the stage is checked before it
+/// is resolved.
+pub(super) fn step_frame<T>(
+    m: &mut Motion,
+    dy: f64,
+    hull: &DreamLandEcbHull,
+    check: impl FnOnce(f64, f64, f64, f64) -> Option<T>,
+) -> Option<T> {
+    let (prev_x, prev_y) = (m.x, m.y);
+    m.x += m.vx;
+    m.y += dy;
+    let collide = |m: &mut Motion| {
+        let coll = resolve_dream_land_underside_collision(prev_x, prev_y, m.x, m.y, hull);
+        if coll.collided {
+            m.x = coll.x;
+            m.y = coll.y;
+        }
+    };
+    if prev_y < 0.0 {
+        collide(m);
+    }
+    let found = check(prev_x, prev_y, m.x, m.y);
+    if found.is_none() && prev_y >= 0.0 {
+        collide(m);
+    }
+    found
+}
+
 // Closed forms of the frame-by-frame physics. Within a phase of constant gravity and drift, both
 // velocities ramp linearly to a cap and stay there, so positions are O(1) for any frame and the
 // frame crossing a height is a binary search.
