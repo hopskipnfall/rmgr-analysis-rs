@@ -3,6 +3,7 @@ use std::sync::OnceLock;
 
 use rmgr::{FramePortData, PortIndex, Replay, StateFrame};
 
+use crate::aerial_landings::AerialLanding;
 use crate::combo_meter::improve_combo_meter;
 use crate::edge_guard::EdgeGuardEvent;
 use crate::ledge_trap::LedgeTrapEvent;
@@ -14,6 +15,7 @@ use crate::ledge_trap::LedgeTrapEvent;
 #[derive(Debug)]
 pub struct Game<'a> {
     replay: Cow<'a, Replay>,
+    pub(crate) aerial_landings: OnceLock<Vec<AerialLanding>>,
     pub(crate) edge_guard_events: OnceLock<Vec<EdgeGuardEvent>>,
     pub(crate) ledge_trap_events: OnceLock<Vec<LedgeTrapEvent>>,
 }
@@ -24,6 +26,7 @@ impl<'a> Game<'a> {
     pub fn new(replay: &'a Replay) -> Self {
         Self {
             replay: improve_combo_meter(replay),
+            aerial_landings: OnceLock::new(),
             edge_guard_events: OnceLock::new(),
             ledge_trap_events: OnceLock::new(),
         }

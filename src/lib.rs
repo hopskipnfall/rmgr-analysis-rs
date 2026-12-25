@@ -2,6 +2,7 @@
 //! Game analysis for Smash 64 replays.
 
 mod action_states;
+mod aerial_landings;
 mod analysis_version;
 mod angel_invincibility;
 mod attacks;
@@ -44,6 +45,7 @@ pub mod drawing;
 pub mod recovery;
 
 pub use action_states::DeathDirection;
+pub use aerial_landings::{AerialLanding, AerialLandingOutcome, AerialMoveId};
 pub use analysis_version::ANALYSIS_VERSION;
 pub use combo_meter::improve_combo_meter;
 pub use desync_heuristic::DesyncSignal;
