@@ -38,5 +38,4 @@ mod recovery_verdicts;
 mod stage_data;
 mod stage_geometry;
 mod stage_surfaces;
-#[allow(dead_code)] // until every module is ported
 mod support;

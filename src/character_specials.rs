@@ -3,7 +3,6 @@
 
 use rmgr::{CharacterId, PortIndex, Replay, StateFrame};
 
-#[allow(unused_imports)] // until every module is ported
 pub(crate) use rmgr::{
     is_jigglypuff_character, is_kirby_character, is_pikachu_character, is_yoshi_character,
 };

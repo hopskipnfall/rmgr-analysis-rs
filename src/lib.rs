@@ -21,11 +21,9 @@ mod di;
 mod edge_guard;
 mod edge_guard_situations;
 mod egg_events;
-#[allow(dead_code)] // until every module is ported
 mod game;
 mod game_stats;
 mod held_items;
-#[allow(dead_code, unused_imports)] // until every module is ported
 mod js;
 mod ledge_grab;
 mod ledge_grab_range;
@@ -33,7 +31,6 @@ mod ledge_trap;
 mod match_details;
 mod match_end;
 mod match_format;
-#[allow(dead_code)] // until its callers are ported
 mod match_timeline;
 mod micro_stats;
 mod neutral_heatmap;
@@ -69,7 +66,7 @@ pub use combine_stats::{
     CombinedStats, DerivedRates, GameToCombine, ReasonDifferential,
 };
 pub use combo_meter::improve_combo_meter;
-pub use desync_heuristic::DesyncSignal;
+pub use desync_heuristic::{DesyncSignal, DesyncVerdict};
 pub use di::{DiCardinalDirection, DiRelativeDirection};
 pub use game::Game;
 pub use game_stats::{
@@ -81,7 +78,7 @@ pub use match_format::{format_for, MatchFormat, RomRegion, Rules};
 pub use match_timeline::AdvantageSpan;
 pub use micro_stats::{MicroStatCounts, MicroStatId};
 pub use neutral_hits::{NeutralInteractionOutcome, NeutralOpeningReason, NeutralOpeningZone};
-pub use neutral_moves::NeutralMoveId;
+pub use neutral_moves::{HitType, NeutralMoveId};
 pub use play_by_play::{
     analyze_match, AerialLandingPlay, AnalysisPart, AnalyzeOptions, ComboGapPlay, ComboGapSource,
     ComboPlay, DesyncResult, EdgeGuardOutcome, EdgeGuardPlay, FighterSupport, HitDiPlay,

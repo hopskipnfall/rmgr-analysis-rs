@@ -1,14 +1,9 @@
 //! What a fighter is doing, by action state id. Where the TypeScript library only renames one of
-//! the parser's predicates, this re-exports the parser's inside the crate.
+//! the parser's predicates, the parser's is used directly.
 
 use rmgr::ActionStateId;
 
-#[allow(unused_imports)] // until every module is ported
-pub(crate) use rmgr::{
-    is_crouch_state, is_dead_state, is_down_bound_state, is_get_up_attack_state,
-    is_heavy_landing_state, is_jump_squat_state, is_landing_state, is_prone_state, is_roll_state,
-    is_shield_state, is_shield_stun_state, is_tech_roll_state, is_tumble_state,
-};
+pub(crate) use rmgr::{is_down_bound_state, is_prone_state, is_roll_state};
 
 use crate::character_specials::is_yoshi_character;
 

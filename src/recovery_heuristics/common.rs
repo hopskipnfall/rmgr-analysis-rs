@@ -1,7 +1,5 @@
 //! Dream Land's geometry, the physics every fighter shares, and closed forms of it.
 
-#![allow(dead_code)] // until every fighter is ported
-
 use std::sync::LazyLock;
 
 use super::RecoveryVerdict;

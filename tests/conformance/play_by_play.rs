@@ -152,3 +152,13 @@ fn a_game_can_be_shared_between_threads() {
     shareable::<Game<'_>>();
     shareable::<MatchAnalysis>();
 }
+
+#[test]
+fn a_replay_with_nothing_in_it_can_be_analysed() {
+    let mut no_frames = (*fixture(&fixture_names()[0])).clone();
+    no_frames.frames.clear();
+    for replay in [Replay::default(), no_frames] {
+        let analysis = analyze_match(&Game::new(&replay), &AnalyzeOptions::default());
+        assert!(analysis.events.is_empty());
+    }
+}
