@@ -17,7 +17,6 @@ mod samus;
 pub use ness::ness_pkt1_hits_dream_land;
 
 use common::{facing_toward_stage, to_recovery_verdict, Motion};
-#[allow(unused_imports)] // until the detectors are ported
 pub(crate) use common::{LEDGE_L_X, LEDGE_R_X};
 
 const CHAR_MARIO: u8 = 0x00;

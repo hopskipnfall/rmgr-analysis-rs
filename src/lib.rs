@@ -23,6 +23,7 @@ mod match_format;
 #[allow(dead_code)] // until its callers are ported
 mod neutral_moves;
 mod recovery_heuristics;
+mod recovery_verdicts;
 mod stage_data;
 mod stage_geometry;
 mod stage_surfaces;
