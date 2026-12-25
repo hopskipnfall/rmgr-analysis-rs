@@ -162,7 +162,7 @@ pub(super) fn recovery_outcomes(start: Motion, jumps: u8) -> RecoveryOutcomes {
         &air,
         1,
         |_, prev_x, prev_y, x, y| check(prev_x, prev_y, x, y),
-        |outcomes, m, _| try_activation(outcomes, m),
+        |outcomes, m, _, _| try_activation(outcomes, m),
     );
     outcomes
 }

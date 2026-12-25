@@ -127,7 +127,7 @@ pub(super) struct Air {
 impl Air {
     /// Falls from `m` with the stick toward `lr`, calling `visit` before each frame, until it
     /// reaches something, is too low, or `visit` says stop.
-    fn walk(
+    pub(super) fn walk(
         &self,
         mut m: Motion,
         lr: f64,
@@ -198,7 +198,7 @@ pub(super) fn search_waits(
     air: &Air,
     step: u32,
     check: impl Fn(f64, f64, f64, f64, f64) -> Option<Outcome>,
-    mut activate: impl FnMut(&mut RecoveryOutcomes, Motion, f64),
+    mut activate: impl FnMut(&mut RecoveryOutcomes, Motion, f64, u32),
 ) {
     let done = |o: &RecoveryOutcomes| o.can_reach_ledge && o.can_reach_stage;
     // Toward the stage first: it usually settles the search.
@@ -223,7 +223,7 @@ pub(super) fn search_waits(
             }
             let reached = air.walk(root, lr, air.floor_y, &check, |m, frame| {
                 if frame % step == 0 {
-                    activate(outcomes, m, lr);
+                    activate(outcomes, m, lr, frame);
                 }
                 done(outcomes)
             });

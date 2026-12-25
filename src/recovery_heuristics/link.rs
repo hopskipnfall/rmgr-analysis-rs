@@ -122,7 +122,7 @@ pub(super) fn recovery_outcomes(start: Motion, jumps: u8, jp: bool) -> RecoveryO
         &air,
         1,
         link_outcome_this_frame,
-        |outcomes, m, target_lr| outcomes.record(simulate_up_b(m, target_lr, attr)),
+        |outcomes, m, target_lr, _| outcomes.record(simulate_up_b(m, target_lr, attr)),
     );
     outcomes
 }
