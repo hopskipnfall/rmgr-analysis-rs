@@ -20,6 +20,7 @@ mod ledge_grab_range;
 mod ledge_trap;
 mod match_details;
 mod match_format;
+mod micro_stats;
 mod neutral_moves;
 mod quick_attack;
 mod recovery_heuristics;

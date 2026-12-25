@@ -59,6 +59,7 @@ pub use crate::ledge_trap::{
 pub use crate::match_format::{
     format_for, recorded_rules, replay_format, rom_region, MatchFormat, RomRegion, Rules,
 };
+pub use crate::micro_stats::{compute_micro_stats, MicroStatCounts, MicroStatId};
 pub use crate::neutral_moves::{
     classify_action_state_to_move, is_missed_z_cancel_state, missed_z_cancel_aerial_move,
     NeutralMoveId,

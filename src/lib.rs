@@ -28,6 +28,7 @@ mod match_details;
 #[allow(dead_code)] // until every module is ported
 mod match_end;
 mod match_format;
+mod micro_stats;
 #[allow(dead_code)] // until its callers are ported
 mod neutral_moves;
 mod quick_attack;
@@ -53,6 +54,7 @@ pub use di::{DiCardinalDirection, DiRelativeDirection};
 pub use game::Game;
 pub use match_details::{describe_match, MatchDetails, MatchPlayer};
 pub use match_format::{format_for, MatchFormat, RomRegion, Rules};
+pub use micro_stats::{MicroStatCounts, MicroStatId};
 pub use neutral_moves::NeutralMoveId;
 pub use recovery_heuristics::RecoveryVerdict;
 pub use stage_data::{stage_data_name, STAGE_IDS};
