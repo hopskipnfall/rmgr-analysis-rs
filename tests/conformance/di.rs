@@ -18,7 +18,7 @@ fn di_calls() {
                 call.num(0),
                 call.arg(1).map(from_json).unwrap_or_default(),
             )),
-            "calculateHitDi" => json(calculate_hit_di(
+            "calculateHitDI" => json(calculate_hit_di(
                 call.replay(0),
                 call.int(1) as usize,
                 call.int(2) as PortIndex,

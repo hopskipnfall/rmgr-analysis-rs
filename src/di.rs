@@ -109,7 +109,7 @@ pub enum DiInputUnavailable {
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "camelCase"))]
-pub struct DISingleStickInput {
+pub struct DiSingleStickInput {
     pub frame_index: usize,
     pub hitlag_frame: u32,
     pub stick_x: i8,
@@ -122,7 +122,7 @@ pub struct DISingleStickInput {
 
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-pub struct DIPosition {
+pub struct DiPosition {
     pub x: f64,
     pub y: f64,
 }
@@ -142,7 +142,7 @@ pub struct DiDisplacement {
 /// The sum of the clamped stick on activation frames, in world units.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
-pub struct DITheoreticalDisplacement {
+pub struct DiTheoreticalDisplacement {
     pub dx: f64,
     pub dy: f64,
     pub distance: f64,
@@ -168,12 +168,12 @@ pub struct HitDiResult {
     pub input_count: u32,
     /// When set, `inputs` is empty and `input_count` is 0, which means "unknown", not "no DI".
     pub input_unavailable: Option<DiInputUnavailable>,
-    pub inputs: Vec<DISingleStickInput>,
-    pub start_pos: DIPosition,
+    pub inputs: Vec<DiSingleStickInput>,
+    pub start_pos: DiPosition,
     /// The position on leaving hitlag, before knockback starts.
-    pub end_pos: DIPosition,
+    pub end_pos: DiPosition,
     pub displacement: DiDisplacement,
-    pub theoretical_displacement: DITheoreticalDisplacement,
+    pub theoretical_displacement: DiTheoreticalDisplacement,
     pub cardinal: DiCardinalDirection,
     pub relative: DiRelativeDirection,
     /// 0-100, the actual DI against the theoretical maximum.
@@ -350,8 +350,8 @@ fn input_of(replay: &Replay, frame: &Frame, port: PortIndex) -> AnalysisInput {
     analysis_input(replay, frame.port(port).map(|p| &p.input))
 }
 
-fn position(state: &StateFrame) -> DIPosition {
-    DIPosition {
+fn position(state: &StateFrame) -> DiPosition {
+    DiPosition {
         x: f64::from(state.position_x),
         y: f64::from(state.position_y),
     }
@@ -461,7 +461,7 @@ pub fn calculate_hit_di(
         }
 
         let pos = state_of(frame, victim_port).map_or(last_pos, position);
-        inputs.push(DISingleStickInput {
+        inputs.push(DiSingleStickInput {
             frame_index,
             hitlag_frame,
             stick_x: input.stick_x,
@@ -536,7 +536,7 @@ pub fn calculate_hit_di(
         input_unavailable,
         inputs,
         start_pos,
-        end_pos: DIPosition {
+        end_pos: DiPosition {
             x: start_pos.x + dx,
             y: start_pos.y + dy,
         },
@@ -547,7 +547,7 @@ pub fn calculate_hit_di(
             angle_rad,
             angle_deg: (angle_rad * 180.0) / PI,
         },
-        theoretical_displacement: DITheoreticalDisplacement {
+        theoretical_displacement: DiTheoreticalDisplacement {
             dx: theoretical_dx,
             dy: theoretical_dy,
             distance: hypot(theoretical_dx, theoretical_dy),
