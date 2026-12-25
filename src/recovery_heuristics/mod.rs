@@ -5,6 +5,7 @@ mod common;
 mod donkey_kong;
 mod falcon;
 mod fox;
+mod frames;
 mod kirby;
 mod link;
 mod mario_luigi;
