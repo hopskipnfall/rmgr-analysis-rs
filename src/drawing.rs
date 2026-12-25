@@ -3,6 +3,10 @@
 pub use crate::attacks::{
     can_angle_attack, get_attack_info, AttackDirection, AttackInfo, AttackType, LedgeAttackSpeed,
 };
+pub use crate::bomb_events::{
+    extract_bomb_explosions, extract_samus_bomb_explosions, is_bomb_object, is_samus_bomb_object,
+    BombExplosionEvent, CHARGE_SHOT_FULL_CHARGE_SCALE, CHARGE_SHOT_LEVEL_SCALES,
+};
 pub use crate::character_sizes::{character_size, CharacterSize, VARIANT_TO_BASE_ID};
 pub use crate::character_specials::{
     get_dk_special_type, get_falcon_special_type, get_fox_flight_angle, get_fox_special_type,

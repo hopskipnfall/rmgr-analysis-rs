@@ -3,6 +3,7 @@
 mod action_states;
 mod angel_invincibility;
 mod attacks;
+mod bomb_events;
 mod character_meta;
 mod character_sizes;
 mod character_specials;
