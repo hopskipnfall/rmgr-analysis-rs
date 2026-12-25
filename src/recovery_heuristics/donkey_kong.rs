@@ -1,13 +1,14 @@
 //! Donkey Kong's Spinning Kong.
 
 use super::common::*;
-use super::frames::{fall, Fall};
+use super::frames::{fall, Fall, Helpless};
 
 const GRAVITY: f64 = 3.0;
 const TVEL_BASE: f64 = 56.0;
 /// Air control before the press.
 const AIR_ACCEL: f64 = 0.025;
 const AIR_SPEED_MAX_X: f64 = 30.0;
+const AIR_FRICTION: f64 = 0.3;
 const CLIFFCATCH_X: f64 = 500.0;
 const CLIFFCATCH_Y: f64 = 600.0;
 const SPINNINGKONG_AIR_VEL_Y: f64 = 20.3;
@@ -152,11 +153,6 @@ fn simulate_spinning_kong(
             SPINNINGKONG_AIR_VEL_MAX,
             MOVE_DURATION_FRAMES - duration_early,
         ),
-        (
-            GRAVITY,
-            SPINNINGKONG_AIR_VEL_MAX * SPINNINGKONG_FALLSPECIAL_DRIFT,
-            MAX_HELPLESS_FRAMES,
-        ),
     ];
     for (gravity, speed_max, frames) in phases {
         if frames == 0 {
@@ -175,7 +171,19 @@ fn simulate_spinning_kong(
             Fall::Alive(end) => m = end,
         }
     }
-    None
+    // Frame by frame: the stick, its clamp and then friction don't make one velocity ramp.
+    let helpless = Helpless {
+        gravity: GRAVITY,
+        tvel: TVEL_BASE,
+        accel: AIR_ACCEL,
+        cap: AIR_SPEED_MAX_X * SPINNINGKONG_FALLSPECIAL_DRIFT,
+        friction: AIR_FRICTION,
+        cliffcatch_y: CLIFFCATCH_Y,
+        hull: &HULL_HEAVY,
+    };
+    helpless.reaches(m, target_lr * STICK_TOWARD, |prev_x, prev_y, x, y| {
+        outcome_this_frame(prev_x, prev_y, x, y, CLIFFCATCH_X, CLIFFCATCH_Y)
+    })
 }
 
 pub(super) fn recovery_outcomes(start: Motion, jumps: u8, jp: bool) -> RecoveryOutcomes {
