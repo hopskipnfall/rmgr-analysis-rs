@@ -22,6 +22,10 @@ pub use crate::angel_invincibility::{
     compute_angel_invincibility_events, compute_angel_invincibility_stats, AngelInvincibilityEvent,
     AngelInvincibilityEventKind, AngelInvincibilityStats, POST_DROP_INVULNERABILITY_FRAMES,
 };
+pub use crate::attack_log::{
+    attack_distribution, compute_attacks, AdvantageAtStart, Attack, AttackCounts,
+    AttackDistribution, AttackMoveId, AttackResult, AttackRole, FinishKind,
+};
 pub use crate::character_meta::{
     compute_jigglypuff_fthrow_events, compute_jigglypuff_fthrow_stats,
     compute_shield_pressure_events, compute_shield_pressure_stats,

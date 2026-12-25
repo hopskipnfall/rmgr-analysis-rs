@@ -109,7 +109,7 @@ const fn is_ledge_attack_state(id: u16) -> bool {
     )
 }
 
-fn action_state_name(
+pub(crate) fn action_state_name(
     action_state_id: u16,
     character_id: Option<u8>,
     good_name: Option<&str>,

@@ -5,6 +5,7 @@ mod action_states;
 mod aerial_landings;
 mod analysis_version;
 mod angel_invincibility;
+mod attack_log;
 mod attacks;
 mod bomb_events;
 mod character_meta;
@@ -55,6 +56,10 @@ pub mod recovery;
 pub use action_states::DeathDirection;
 pub use aerial_landings::{AerialLanding, AerialLandingOutcome, AerialMoveId};
 pub use analysis_version::ANALYSIS_VERSION;
+pub use attack_log::{
+    attack_distribution, AdvantageAtStart, Attack, AttackCounts, AttackDistribution, AttackMoveId,
+    AttackResult, AttackRole, FinishKind,
+};
 pub use classified_situations::SituationCategory;
 pub use combo_meter::improve_combo_meter;
 pub use desync_heuristic::DesyncSignal;

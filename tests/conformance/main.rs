@@ -3,6 +3,7 @@
 mod action_states;
 mod aerial_landings;
 mod angel_invincibility;
+mod attack_log;
 mod attacks;
 mod bomb_events;
 mod character_meta;

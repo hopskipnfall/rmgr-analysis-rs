@@ -4,6 +4,7 @@ use std::sync::OnceLock;
 use rmgr::{FramePortData, PortIndex, Replay, StateFrame};
 
 use crate::aerial_landings::AerialLanding;
+use crate::attack_log::Attack;
 use crate::classified_situations::ClassifiedSituation;
 use crate::combo_meter::improve_combo_meter;
 use crate::combos::Combo;
@@ -21,6 +22,7 @@ use crate::recovery_verdicts::VerdictSpan;
 pub struct Game<'a> {
     replay: Cow<'a, Replay>,
     pub(crate) aerial_landings: OnceLock<Vec<AerialLanding>>,
+    pub(crate) attacks: OnceLock<Vec<Attack>>,
     pub(crate) edge_guard_events: OnceLock<Vec<EdgeGuardEvent>>,
     pub(crate) ledge_trap_events: OnceLock<Vec<LedgeTrapEvent>>,
     pub(crate) verdict_spans: OnceLock<Vec<VerdictSpan>>,
@@ -38,6 +40,7 @@ impl<'a> Game<'a> {
         Self {
             replay: improve_combo_meter(replay),
             aerial_landings: OnceLock::new(),
+            attacks: OnceLock::new(),
             edge_guard_events: OnceLock::new(),
             ledge_trap_events: OnceLock::new(),
             verdict_spans: OnceLock::new(),
