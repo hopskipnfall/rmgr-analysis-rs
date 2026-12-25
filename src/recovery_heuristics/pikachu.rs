@@ -218,8 +218,9 @@ fn simulate_end_and_beyond(
                 break;
             }
             let test_angle = aim.angle.radians();
-            let raw_diff = ((test_angle - first_zip_angle + PI) % (2.0 * PI)) - PI;
-            if raw_diff.abs() <= ANGLE_DIFF_MIN {
+            // The unsigned angle between the two sticks, as `syVectorAngleDiff3D` gives it.
+            let turn = (test_angle - first_zip_angle).abs() % (2.0 * PI);
+            if turn.min(2.0 * PI - turn) <= ANGLE_DIFF_MIN {
                 continue;
             }
             match simulate_zip(m.x, m.y, aim, true) {
