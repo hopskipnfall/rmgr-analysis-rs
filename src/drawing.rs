@@ -1,6 +1,5 @@
 //! Shapes, sizes and boundaries for apps that draw a replay. They are not for judging play.
 
-pub use crate::edge_guard::{recovery_zone_boundary, RecoveryZoneBoundary};
 pub use crate::attacks::{
     can_angle_attack, get_attack_info, AttackDirection, AttackInfo, AttackType, LedgeAttackSpeed,
 };
@@ -15,6 +14,7 @@ pub use crate::character_specials::{
     JigglypuffSpecialType, KirbySpecialType, LinkSpecialType, MarioSpecialType, NessSpecialType,
     PikachuSpecialType, SamusSpecialType, YoshiSpecialType,
 };
+pub use crate::edge_guard::{recovery_zone_boundary, RecoveryZoneBoundary};
 pub use crate::ledge_grab_range::{
     ledge_grab_offset, LedgeGrabOffset, LEDGE_GRAB_PROXIMITY, LEDGE_GRAB_ZONE_WIDTH,
 };

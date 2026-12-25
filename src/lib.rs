@@ -15,6 +15,7 @@ mod game;
 #[allow(dead_code, unused_imports)] // until every module is ported
 mod js;
 mod ledge_grab_range;
+mod ledge_trap;
 mod match_details;
 #[allow(dead_code)] // until every module is ported
 mod match_end;

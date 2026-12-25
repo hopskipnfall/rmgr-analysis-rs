@@ -9,6 +9,7 @@ mod controller_input;
 mod desync_heuristic;
 mod edge_guard;
 mod ledge_grab_range;
+mod ledge_trap;
 mod match_details;
 mod match_format;
 mod neutral_moves;
