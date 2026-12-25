@@ -11,6 +11,8 @@ const AIR_FRICTION: f64 = 0.3;
 const CLIFFCATCH_X: f64 = 440.0;
 const CLIFFCATCH_Y: f64 = 550.0;
 const SCREWATTACK_VEL_Y_BASE: f64 = 62.0;
+/// Passed to `ftPhysicsClampAirVelXStickRange` as the acceleration per unit of stick, not as a
+/// multiplier on `AIR_ACCEL`.
 const SCREWATTACK_DRIFT_MUL: f64 = 0.5;
 const SCREWATTACK_DRIFT_CLAMP: f64 = 20.0;
 const FALLSPECIAL_DRIFT: f64 = 0.66;
@@ -38,7 +40,7 @@ fn simulate_screw_attack(mut m: Motion, target_lr: f64) -> Option<Outcome> {
         m.vx = clamp_air_vel_x(
             m.vx,
             stick_x,
-            AIR_ACCEL * SCREWATTACK_DRIFT_MUL,
+            SCREWATTACK_DRIFT_MUL,
             SCREWATTACK_DRIFT_CLAMP,
         );
         if let (Some(outcome), _) = advance(&mut m, &HULL_HEAVY, check) {
