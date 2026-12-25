@@ -14,6 +14,14 @@ pub use crate::action_states::{
     is_vulnerable_stun_state, is_walk_state, is_yoshi_shield_invincible_state, DeathDirection,
     REVIVE2_ACTION_STATE_ID, SHIELD_BREAK_FLY_ACTION_STATE_ID,
 };
+pub use crate::classified_situations::{
+    average_edge_guard_effectiveness, compute_classified_situation_events,
+    compute_classified_situations, edge_guard_effectiveness_grade, edge_guard_effectiveness_score,
+    edge_guard_effectiveness_tier, hopeless_entered_frame_indices, ClassifiedSituation,
+    ClassifiedSituationEvent, ClassifiedSituationEventKind, EdgeGuardEffectivenessGrade,
+    EdgeGuardEffectivenessScores, EdgeGuardEffectivenessTier, SituationCategory,
+    EDGE_GUARD_EFFECTIVENESS_SCORE,
+};
 pub use crate::controller_input::{
     analysis_input, is_applied_input_derivable, is_cpu_port, raw_coverage, select_displayed_input,
     AnalysisInput, AnalysisInputStatus, DisplayedInput, InputNote, InputViewMode, RawCoverage,

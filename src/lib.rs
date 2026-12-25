@@ -6,6 +6,7 @@ mod analysis_version;
 mod attacks;
 mod character_sizes;
 mod character_specials;
+mod classified_situations;
 mod combo_meter;
 mod controller_input;
 mod desync_heuristic;
@@ -38,6 +39,7 @@ pub mod recovery;
 
 pub use action_states::DeathDirection;
 pub use analysis_version::ANALYSIS_VERSION;
+pub use classified_situations::SituationCategory;
 pub use combo_meter::improve_combo_meter;
 pub use desync_heuristic::DesyncSignal;
 pub use game::Game;

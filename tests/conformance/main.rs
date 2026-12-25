@@ -4,6 +4,7 @@ mod action_states;
 mod attacks;
 mod character_sizes;
 mod character_specials;
+mod classified_situations;
 mod combo_meter;
 mod controller_input;
 mod desync_heuristic;
