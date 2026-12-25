@@ -3,15 +3,24 @@ use serde_json::Value;
 
 use crate::support::{check_calls, json};
 
-/// The character ids whose searches are ported: Yoshi, Jigglypuff, Captain Falcon, Kirby, Mario and
-/// Luigi, NA and JP.
+/// The character ids whose searches are ported, each NA then JP.
 const PORTED: &[i64] = &[
-    0x06, 0x31, 0x0a, 0x2e, 0x07, 0x28, 0x08, 0x30, 0x00, 0x2a, 0x04, 0x2b,
+    0x06, 0x31, // Yoshi
+    0x0a, 0x2e, // Jigglypuff
+    0x05, 0x27, // Link
+    0x03, 0x24, // Samus
+    0x02, 0x2c, // Donkey Kong
+    0x01, 0x29, // Fox
+    0x09, 0x32, // Pikachu
+    0x07, 0x28, // Captain Falcon
+    0x08, 0x30, // Kirby
+    0x00, 0x2a, // Mario
+    0x04, 0x2b, // Luigi
 ];
 
 #[test]
 fn recovery_heuristics() {
-    // The primitives are checked by the unit tests beside them.
+    // The primitives and Pikachu's search are checked by the unit tests beside them.
     let skipped = [
         "applyFriction",
         "applyGravity",
