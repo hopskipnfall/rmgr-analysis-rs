@@ -24,6 +24,7 @@ mod match_end;
 mod match_format;
 #[allow(dead_code)] // until its callers are ported
 mod neutral_moves;
+mod position;
 mod recovery_heuristics;
 mod recovery_verdicts;
 mod stage_data;
@@ -47,6 +48,7 @@ pub use game::Game;
 pub use match_details::{describe_match, MatchDetails, MatchPlayer};
 pub use match_format::{format_for, MatchFormat, RomRegion, Rules};
 pub use neutral_moves::NeutralMoveId;
+pub use position::{get_stage_position, is_in_recovery_position, is_recovering, StagePosition};
 pub use recovery_heuristics::RecoveryVerdict;
 pub use stage_data::{stage_data_name, STAGE_IDS};
 pub use stage_geometry::{
