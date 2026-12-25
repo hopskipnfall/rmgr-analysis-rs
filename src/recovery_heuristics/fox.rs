@@ -38,6 +38,12 @@ fn check(prev_x: f64, prev_y: f64, x: f64, y: f64) -> Option<Outcome> {
     outcome_this_frame(prev_x, prev_y, x, y, CLIFFCATCH_X, CLIFFCATCH_Y)
 }
 
+/// Fire Fox's start, charge and dash can land but not catch the ledge
+/// (`ftFoxSpecialAirHiHoldProcMap`, `ftFoxSpecialAirHiProcMap`).
+fn lands_only(prev_x: f64, prev_y: f64, x: f64, y: f64) -> Option<Outcome> {
+    check_lands_on_main_floor(prev_x, prev_y, x, y).then_some(Outcome::Both)
+}
+
 /// The windup before the dash.
 fn simulate_hold(mut m: Motion) -> Fall {
     m.vy = 0.0;
@@ -47,7 +53,7 @@ fn simulate_hold(mut m: Motion) -> Fall {
             m.vy = apply_gravity(m.vy, HOLD_GRAVITY, TVEL_BASE);
         }
         m.vx = apply_friction(m.vx, AIR_FRICTION);
-        if let (Some(outcome), _) = advance(&mut m, &HULL_MEDIUM, check) {
+        if let (Some(outcome), _) = advance(&mut m, &HULL_MEDIUM, lands_only) {
             return Fall::Reached(outcome);
         }
         if m.y < DEATH_Y {
@@ -74,7 +80,7 @@ fn simulate_dash(x0: f64, y0: f64, angle: f64) -> RecoveryOutcomes {
             m.vx -= DECELERATE_VEL * cos(dash_angle);
             m.vy -= DECELERATE_VEL * sin(dash_angle);
         }
-        let (outcome, normal) = advance(&mut m, &HULL_MEDIUM, check);
+        let (outcome, normal) = advance(&mut m, &HULL_MEDIUM, lands_only);
         if outcome.is_some() {
             reached.record(outcome);
             return reached;
