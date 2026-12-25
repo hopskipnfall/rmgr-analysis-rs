@@ -33,6 +33,7 @@ pub struct AngelInvincibilityEvent {
         serde(default, skip_serializing_if = "Option::is_none")
     )]
     pub damage_taken: Option<u32>,
+    /// Combos that hit the opponent during the protection.
     #[cfg_attr(
         feature = "serde",
         serde(default, skip_serializing_if = "Option::is_none")
@@ -92,17 +93,26 @@ pub fn compute_angel_invincibility_events(game: &Game<'_>) -> Vec<AngelInvincibi
                 Some(start) if !on_platform => {
                     platform_since = None;
                     let end = (replay.frames.len() - 1).min(i + POST_DROP_INVULNERABILITY_FRAMES);
-                    let damage =
-                        |index| game.state(index, opp_port).map_or(0, |s| s.damage_percent);
-                    let damage_taken = damage(end).saturating_sub(damage(start));
+                    // Only what lands in the window counts, so compare against the frame before it.
+                    let before = start.checked_sub(1).and_then(|j| game.state(j, opp_port));
+                    let damage_at_start = before
+                        .or_else(|| game.state(start, opp_port))
+                        .map_or(0, |s| s.damage_percent);
+                    let damage_at_end = game.state(end, opp_port).map_or(0, |s| s.damage_percent);
+                    let damage_taken = damage_at_end.saturating_sub(damage_at_start);
 
+                    // One per combo that gets a hit in the window, even if it was already running.
                     let mut hits_taken = 0;
-                    let mut last_combo = None;
+                    let mut last_combo = before.map_or(0, |s| s.combo_hit_count);
+                    let mut counted = false;
                     for opp in (start..=end).filter_map(|j| game.state(j, opp_port)) {
-                        if matches!(last_combo, None | Some(0)) && opp.combo_hit_count > 0 {
+                        if opp.combo_hit_count == 0 {
+                            counted = false;
+                        } else if opp.combo_hit_count != last_combo && !counted {
                             hits_taken += 1;
+                            counted = true;
                         }
-                        last_combo = Some(opp.combo_hit_count);
+                        last_combo = opp.combo_hit_count;
                     }
 
                     let kind = if hits_taken == 0 && damage_taken == 0 {
