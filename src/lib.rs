@@ -13,6 +13,7 @@ mod combo_meter;
 mod controller_input;
 mod desync_heuristic;
 mod di;
+mod egg_events;
 #[allow(dead_code)] // until every module is ported
 mod game;
 mod held_items;

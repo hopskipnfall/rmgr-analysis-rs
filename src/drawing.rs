@@ -18,6 +18,7 @@ pub use crate::character_specials::{
     JigglypuffSpecialType, KirbySpecialType, LinkSpecialType, MarioSpecialType, NessSpecialType,
     PikachuSpecialType, SamusSpecialType, YoshiSpecialType,
 };
+pub use crate::egg_events::{extract_egg_explosions, is_egg_throw_object, EggExplosionEvent};
 pub use crate::held_items::{
     get_held_item_placement, get_item_world_position, is_heavy_item, is_item_hidden_action,
     should_draw_link_special, should_draw_synthetic_held_item, HeldItemPlacement, ItemPosition,
