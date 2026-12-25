@@ -3,6 +3,7 @@
 
 mod analysis_version;
 mod combo_meter;
+mod controller_input;
 mod game;
 #[allow(dead_code, unused_imports)] // until every module is ported
 mod js;
