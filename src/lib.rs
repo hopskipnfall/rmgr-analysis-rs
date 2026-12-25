@@ -22,6 +22,7 @@ mod edge_guard_situations;
 mod egg_events;
 #[allow(dead_code)] // until every module is ported
 mod game;
+mod game_stats;
 mod held_items;
 #[allow(dead_code, unused_imports)] // until every module is ported
 mod js;
@@ -65,6 +66,10 @@ pub use combo_meter::improve_combo_meter;
 pub use desync_heuristic::DesyncSignal;
 pub use di::{DiCardinalDirection, DiRelativeDirection};
 pub use game::Game;
+pub use game_stats::{
+    Counters, KillComboSummary, OpeningMoveCounts, OpeningReasonCounts, RawCounters, StageCounters,
+    ZCancelCounters,
+};
 pub use match_details::{describe_match, MatchDetails, MatchPlayer};
 pub use match_format::{format_for, MatchFormat, RomRegion, Rules};
 pub use match_timeline::AdvantageSpan;

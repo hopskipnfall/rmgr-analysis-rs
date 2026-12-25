@@ -17,6 +17,7 @@ mod desync_heuristic;
 mod di;
 mod edge_guard;
 mod egg_events;
+mod game_stats;
 mod held_items;
 mod ledge_grab;
 mod ledge_grab_range;

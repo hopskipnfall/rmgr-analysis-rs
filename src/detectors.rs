@@ -73,6 +73,10 @@ pub use crate::edge_guard_situations::{
     find_edge_guard_situations, jumps_at_recovery_start, EdgeGuardSituation,
     RecoveryTrajectoryPoint, SituationOutcome,
 };
+pub use crate::game_stats::{
+    compute_raw_counters_for_port, create_empty_counters, Counters, KillComboSummary,
+    OpeningMoveCounts, OpeningReasonCounts, RawCounters, StageCounters, ZCancelCounters,
+};
 pub use crate::ledge_trap::{
     compute_ledge_trap_events, compute_ledge_trap_stats, LedgeTrapEvent, LedgeTrapEventKind,
     LedgeTrapStats,

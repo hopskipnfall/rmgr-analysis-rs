@@ -330,7 +330,8 @@ fn port_attacks(
     let mut in_attack = false;
 
     for i in 0..replay.frames.len() {
-        let (Some(now), Some(opponent)) = (game.state(i, port), game.state(i, opponent_port)) else {
+        let (Some(now), Some(opponent)) = (game.state(i, port), game.state(i, opponent_port))
+        else {
             in_attack = false;
             continue;
         };
