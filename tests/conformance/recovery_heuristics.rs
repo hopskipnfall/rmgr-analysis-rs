@@ -3,8 +3,8 @@ use serde_json::Value;
 
 use crate::support::{check_calls, json};
 
-/// The character ids whose searches are ported: Yoshi and Jigglypuff, NA and JP.
-const PORTED: &[i64] = &[0x06, 0x31, 0x0a, 0x2e];
+/// The character ids whose searches are ported: Yoshi, Jigglypuff and Ness, NA and JP.
+const PORTED: &[i64] = &[0x06, 0x31, 0x0a, 0x2e, 0x0b, 0x25];
 
 #[test]
 fn recovery_heuristics() {
