@@ -37,6 +37,11 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 Make one `Game` per replay and pass it to everything. It recounts combos the way Smash Remix does,
 whichever game was played, and remembers the results that several parts build on.
 
+Replays from before `smash64` `familyVersion` 7 do not say who holds Link's bomb, and record a held
+one at an offset from the hand, not at a place on the stage. `Game` works out the holder and sets
+`holder_port`. An app drawing a replay calls `assign_item_holders` once and draws held items with
+`drawing::get_held_item_placement`.
+
 The library is meant to make every decision about the game, so that apps need not. If an app has to
 know what an action state means or where the stage ends to get an answer, that answer belongs here.
 

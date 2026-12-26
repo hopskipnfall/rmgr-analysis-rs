@@ -24,6 +24,10 @@ fn held_items_calls() {
     check_calls("heldItems", &[], |call| {
         let held = || item(&call.args[0]);
         let frame = || mock_frame(&call.args[1]);
+        let replay_arg = |i| {
+            let whole = call.whole_replay(i).cloned();
+            whole.or_else(|| replay(call.arg(i)))
+        };
         Some(match call.name.as_str() {
             "getHeldItemPlacement" => {
                 json(get_held_item_placement(&held(), &frame(), call.text(2)))
@@ -35,11 +39,11 @@ fn held_items_calls() {
             "isItemHiddenAction" => json(is_item_hidden_action(call.int(0) as u16)),
             "shouldDrawLinkSpecial" => json(should_draw_link_special(
                 call.arg(0).map(from_json),
-                replay(call.arg(1)).as_ref(),
+                replay_arg(1).as_ref(),
             )),
-            "shouldDrawSyntheticHeldItem" => json(should_draw_synthetic_held_item(
-                replay(call.arg(0)).as_ref(),
-            )),
+            "shouldDrawSyntheticHeldItem" => {
+                json(should_draw_synthetic_held_item(replay_arg(0).as_ref()))
+            }
             _ => return None,
         })
     });

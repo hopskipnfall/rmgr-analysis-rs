@@ -6,6 +6,7 @@ use rmgr::{
 
 use crate::character_sizes::character_size;
 use crate::character_specials::LinkSpecialType;
+use crate::item_holders::has_held_item;
 
 /// The holder's hand in world coordinates (Y up).
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -115,11 +116,13 @@ pub fn get_item_world_position(
     get_held_item_placement(item, frame, good_name).map(|p| ItemPosition { x: p.x, y: p.y })
 }
 
-/// Whether to draw an approximation of a held item (Link's pulled bomb). Replays that record item
-/// holders have the real one, which would otherwise be drawn twice.
+/// Whether to draw an approximation of a held item (Link's pulled bomb). It would be a second bomb
+/// if the replay has the real one, recorded or recovered by
+/// [`assign_item_holders`](crate::assign_item_holders). Pass that function's result, which is
+/// quicker to check.
 #[must_use]
 pub fn should_draw_synthetic_held_item(replay: Option<&Replay>) -> bool {
-    !replay.is_some_and(|r| r.has_item_holder_data)
+    !replay.is_some_and(|r| r.has_item_holder_data || has_held_item(r))
 }
 
 /// Whether to draw the approximation of Link's special for this replay.

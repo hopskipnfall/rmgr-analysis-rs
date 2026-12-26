@@ -6,9 +6,9 @@ use rmgr::{FramePortData, PortIndex, Replay, StateFrame};
 use crate::aerial_landings::AerialLanding;
 use crate::attack_log::Attack;
 use crate::classified_situations::ClassifiedSituation;
-use crate::combo_meter::improve_combo_meter;
 use crate::combos::Combo;
 use crate::edge_guard::EdgeGuardEvent;
+use crate::item_holders::correct_replay;
 use crate::ledge_trap::LedgeTrapEvent;
 use crate::neutral_hits::NeutralHitEvent;
 use crate::position::Recoveries;
@@ -16,8 +16,9 @@ use crate::recovery_verdicts::VerdictSpan;
 
 /// One recorded match, ready to be analysed.
 ///
-/// Every detector takes one. It holds the replay with the improved combo meter, and remembers the
-/// results that several detectors build on, so make one per replay and pass it around.
+/// Every detector takes one. It holds the replay with the improved combo meter and the holders of
+/// held bombs, and remembers the results that several detectors build on, so make one per replay
+/// and pass it around.
 #[derive(Debug)]
 pub struct Game<'a> {
     replay: Cow<'a, Replay>,
@@ -37,7 +38,7 @@ impl<'a> Game<'a> {
     #[must_use]
     pub fn new(replay: &'a Replay) -> Self {
         Self {
-            replay: improve_combo_meter(replay),
+            replay: correct_replay(replay),
             aerial_landings: OnceLock::new(),
             attacks: OnceLock::new(),
             edge_guard_events: OnceLock::new(),
@@ -51,7 +52,8 @@ impl<'a> Game<'a> {
         }
     }
 
-    /// The replay, with combos counted the Smash Remix way whichever game it was played on.
+    /// The replay, with combos counted the Smash Remix way whichever game it was played on, and with
+    /// `holder_port` set on held bombs.
     #[must_use]
     pub fn replay(&self) -> &Replay {
         &self.replay

@@ -21,6 +21,7 @@ mod edge_guard_situations;
 mod egg_events;
 mod game_stats;
 mod held_items;
+mod item_holders;
 mod ledge_grab;
 mod ledge_grab_range;
 mod ledge_trap;
