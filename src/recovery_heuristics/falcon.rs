@@ -7,6 +7,7 @@
 use std::f64::consts::PI;
 
 use super::common::*;
+use super::frames::{Air, MAX_FALL_FRAMES, PRE_JUMP_STEP};
 use crate::js::{cos, sign, sin};
 
 struct Attr {
@@ -24,7 +25,6 @@ struct Attr {
     dive_air_accel_mul: f64,
     dive_air_speed_max_mul: f64,
     fall_special_drift: f64,
-    max_delay_frames: u32,
 }
 
 const NA: Attr = Attr {
@@ -42,7 +42,6 @@ const NA: Attr = Attr {
     dive_air_accel_mul: 1.1,
     dive_air_speed_max_mul: 0.8,
     fall_special_drift: 0.72,
-    max_delay_frames: 240,
 };
 
 const JP: Attr = Attr {
@@ -53,6 +52,10 @@ const JP: Attr = Attr {
     dive_air_speed_max_mul: 0.84,
     ..NA
 };
+
+/// Descending frames of the dive that can neither catch the ledge nor land
+/// (`ftCaptainSpecialHiProcMap`, `FTCAPTAIN_FALCONDIVE_UNK_TIMER`).
+const DIVE_NO_CATCH_FRAMES: u32 = 15;
 
 /// The `dy` of each frame of the aerial Falcon Dive: the TransN track of
 /// `1661_FTCaptainAnimFalconDiveEnd2.c`, at his size of 1.05.
@@ -65,6 +68,9 @@ const DIVE_DY: [f64; 64] = [
     -35.7851, -39.4642, -42.8578, -45.9658, -48.7882, -51.325, -53.5763, -55.5421, -57.2222,
     -58.6168, -59.7258, -60.5493,
 ];
+
+/// More than the most the dive can climb.
+const MAX_CLIMB: f64 = 2000.0;
 
 /// The dive's TransN forward velocity, from this frame on.
 const DIVE_FORWARD_START_FRAME: usize = 13;
@@ -116,6 +122,8 @@ fn simulate_dive_and_beyond(x: f64, y: f64, target_lr: f64, attr: &Attr) -> Opti
     let dive_cap = attr.air_speed_max_x * attr.dive_air_speed_max_mul;
     let dive_accel = attr.air_accel * attr.dive_air_accel_mul;
 
+    let mut blocked_frames = DIVE_NO_CATCH_FRAMES;
+
     for (t, &dy) in DIVE_DY.iter().enumerate() {
         if special_vel_x.abs() > dive_cap {
             special_vel_x += if special_vel_x >= 0.0 { -1.0 } else { 1.0 };
@@ -137,26 +145,46 @@ fn simulate_dive_and_beyond(x: f64, y: f64, target_lr: f64, attr: &Attr) -> Opti
             0.0
         };
         m.vx = special_vel_x + trans_n_z;
-        let outcome = ledge_step(&mut m, dy, attr);
-        if outcome.is_some() {
-            return outcome;
+        if dy < 0.0 && blocked_frames > 0 {
+            blocked_frames -= 1;
+            // The floor still holds him up.
+            let crossed = step_frame(&mut m, dy, &HULL_MEDIUM, |px, py, x, y| {
+                descending_crossing_x(px, py, x, y)
+                    .is_some_and(|x| (LEDGE_L_X..=LEDGE_R_X).contains(&x))
+                    .then_some(())
+            });
+            if crossed.is_some() {
+                m.y = 0.0;
+            }
+        } else {
+            let outcome = ledge_step(&mut m, dy, attr);
+            if outcome.is_some() {
+                return outcome;
+            }
         }
         if m.y < DEATH_Y {
             return None;
         }
     }
 
-    // FallSpecial drifts under a lower cap than the dive's.
-    m.vx = special_vel_x + target_lr * DIVE_FORWARD_DZ;
-    m.vy = DIVE_FINAL_VY;
+    // FallSpecial clamps the carried speed at once to a lower cap than the dive's.
     let fall_special_cap = attr.air_speed_max_x * attr.fall_special_drift;
+    m.vx = clamp_magnitude(
+        special_vel_x + target_lr * DIVE_FORWARD_DZ,
+        fall_special_cap,
+    );
+    m.vy = DIVE_FINAL_VY;
     for _ in 0..1000 {
+        if m.vy <= 0.0 && m.y < -attr.cliffcatch_y {
+            break;
+        }
         m.vy = apply_gravity(m.vy, attr.gravity, attr.tvel_base);
-        m.vx = clamp_air_vel_x(
+        m.vx = clamp_air_vel_x_stick_range(
             m.vx,
             target_lr * STICK_TOWARD,
             attr.air_accel,
             fall_special_cap,
+            attr.air_friction,
         );
         let dy = m.vy;
         let outcome = ledge_step(&mut m, dy, attr);
@@ -201,7 +229,7 @@ fn delay_then_dive(
 ) {
     // Its own flags: the delays stop only once this fall has reached both.
     let mut found = RecoveryOutcomes::default();
-    for _ in 0..=attr.max_delay_frames {
+    for _ in 0..=MAX_FALL_FRAMES {
         found.record(simulate_dive_and_beyond(m.x, m.y, target_lr, attr));
         if found.can_reach_ledge && found.can_reach_stage {
             break;
@@ -214,7 +242,7 @@ fn delay_then_dive(
             found.record(fall_outcome);
             break;
         }
-        if m.y < DEATH_Y {
+        if m.y < DEATH_Y || (m.vy <= 0.0 && m.y < -attr.cliffcatch_y - MAX_CLIMB) {
             break;
         }
     }
@@ -265,59 +293,79 @@ pub(super) fn recovery_outcomes(start: Motion, jumps: u8, jp: bool) -> RecoveryO
     let attr = if jp { &JP } else { &NA };
     let mut outcomes = RecoveryOutcomes::default();
     let done = |o: &RecoveryOutcomes| o.can_reach_ledge && o.can_reach_stage;
-    let jumped = |lr: f64| {
+    let air = Air {
+        gravity: attr.gravity,
+        tvel: attr.tvel_base,
+        accel: attr.air_accel,
+        speed_max: attr.air_speed_max_x,
+        jump_vel_x: attr.jumpaerial_vel_x,
+        jump_vy: (80.0 * attr.jump_height_mul + attr.jump_height_base) * attr.jumpaerial_height,
+        hull: &HULL_MEDIUM,
+        floor_y: -attr.cliffcatch_y - MAX_CLIMB,
+    };
+    let check = |_, prev_x, prev_y, x, y| {
+        outcome_this_frame(prev_x, prev_y, x, y, attr.cliffcatch_x, attr.cliffcatch_y)
+    };
+    let jump_states = |outcomes: &mut RecoveryOutcomes, lr: f64| -> Vec<Motion> {
         if jumps == 1 {
-            Motion {
-                x: start.x,
-                y: start.y,
-                vx: lr * STICK_TOWARD * attr.jumpaerial_vel_x,
-                vy: (80.0 * attr.jump_height_mul + attr.jump_height_base) * attr.jumpaerial_height,
-            }
+            let frames = air.jump_frames(outcomes, start, lr, PRE_JUMP_STEP, check);
+            frames.into_iter().map(|m| air.jumped(m, lr)).collect()
         } else {
-            start
+            vec![start]
         }
     };
-    for target_lr in [1.0, -1.0] {
-        if done(&outcomes) {
-            break;
-        }
-        let after_jump = jumped(target_lr);
-
-        delay_then_dive(after_jump, target_lr, attr, target_lr, &mut outcomes);
-        if done(&outcomes) {
-            break;
+    let searches = [1.0, -1.0].map(|target_lr| (target_lr, jump_states(&mut outcomes, target_lr)));
+    // Every dive first: a punch costs far more to try.
+    for (target_lr, roots) in &searches {
+        let target_lr = *target_lr;
+        for &after_jump in roots {
+            if done(&outcomes) {
+                break;
+            }
+            delay_then_dive(after_jump, target_lr, attr, target_lr, &mut outcomes);
         }
 
         // Under the stage, also drift outward around the corner before diving back in.
-        if start.y <= HULL_MEDIUM.ceil_y {
+        if start.y <= HULL_MEDIUM.ceil_y && !done(&outcomes) {
             let clear_lr = -target_lr;
-            delay_then_dive(jumped(clear_lr), target_lr, attr, clear_lr, &mut outcomes);
-            if done(&outcomes) {
-                break;
-            }
-        }
-
-        for punch_delay in PUNCH_DELAYS {
-            if done(&outcomes) {
-                break;
-            }
-            let Some((outcome, before_punch)) = freefall(after_jump, punch_delay, target_lr, attr)
-            else {
-                continue;
-            };
-            if outcome.is_some() {
-                outcomes.record(outcome);
-                continue;
-            }
-            for angle in PUNCH_ANGLES {
+            for clear_start in jump_states(&mut outcomes, clear_lr) {
+                delay_then_dive(clear_start, target_lr, attr, clear_lr, &mut outcomes);
                 if done(&outcomes) {
                     break;
                 }
-                match simulate_punch(before_punch, target_lr, attr, angle) {
-                    Punch::Died => {}
-                    Punch::Landed => outcomes.record(Some(Outcome::Both)),
-                    Punch::Ended(end) => {
-                        delay_then_dive(end, target_lr, attr, target_lr, &mut outcomes);
+            }
+        }
+    }
+
+    for (target_lr, roots) in &searches {
+        let target_lr = *target_lr;
+        for &after_jump in roots {
+            if done(&outcomes) {
+                break;
+            }
+            for punch_delay in PUNCH_DELAYS {
+                if done(&outcomes) {
+                    break;
+                }
+                let Some((outcome, before_punch)) =
+                    freefall(after_jump, punch_delay, target_lr, attr)
+                else {
+                    continue;
+                };
+                if outcome.is_some() {
+                    outcomes.record(outcome);
+                    continue;
+                }
+                for angle in PUNCH_ANGLES {
+                    if done(&outcomes) {
+                        break;
+                    }
+                    match simulate_punch(before_punch, target_lr, attr, angle) {
+                        Punch::Died => {}
+                        Punch::Landed => outcomes.record(Some(Outcome::Both)),
+                        Punch::Ended(end) => {
+                            delay_then_dive(end, target_lr, attr, target_lr, &mut outcomes);
+                        }
                     }
                 }
             }

@@ -558,12 +558,13 @@ pub fn calculate_hit_di(
     })
 }
 
-/// The DI of every hit in the replay that could be DI'd.
+/// The DI of every hit in the replay that could be DI'd. Returns nothing unless the match is 1v1:
+/// the frames do not say who attacked.
 #[must_use]
 pub fn extract_all_hits_with_di(replay: &Replay) -> Vec<HitDiResult> {
     let mut results = Vec::new();
     let seated = get_seated_ports(replay);
-    if seated.len() < 2 {
+    if seated.len() != 2 {
         return results;
     }
 

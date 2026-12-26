@@ -17,6 +17,7 @@ mod controller_input;
 mod desync_heuristic;
 mod di;
 mod edge_guard;
+mod edge_guard_situations;
 mod egg_events;
 mod game_stats;
 mod held_items;

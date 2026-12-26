@@ -1,6 +1,7 @@
 //! Yoshi and Jigglypuff, who recover without an up-B: jumping and falling.
 
 use super::common::*;
+use super::frames::Air;
 
 struct Attr {
     gravity: f64,
@@ -163,33 +164,43 @@ fn simulate_yoshi_double_jump(
 }
 
 fn recovery_outcomes(start: Motion, jumps: u8, attr: &Attr) -> RecoveryOutcomes {
+    let air = Air {
+        gravity: attr.gravity,
+        tvel: attr.tvel_base,
+        accel: attr.air_accel,
+        speed_max: attr.air_speed_max_x,
+        jump_vel_x: attr.jumpaerial_vel_x,
+        jump_vy: (80.0 * attr.jump_height_mul + attr.jump_height_base) * attr.jumpaerial_height,
+        hull: attr.hull,
+        floor_y: DEATH_Y,
+    };
+    let check = |_, prev_x, prev_y, x, y| {
+        outcome_this_frame(prev_x, prev_y, x, y, attr.cliffcatch_x, attr.cliffcatch_y)
+    };
     let mut outcomes = RecoveryOutcomes::default();
+    let done = |o: &RecoveryOutcomes| o.can_reach_ledge && o.can_reach_stage;
     for target_lr in [1.0, -1.0] {
-        if outcomes.can_reach_ledge && outcomes.can_reach_stage {
+        if done(&outcomes) {
             break;
         }
-        match attr.double_jump_dy_curve {
-            Some(curve) if jumps == 1 => {
-                outcomes.record(simulate_yoshi_double_jump(
-                    start, curve, target_lr, attr, false,
-                ));
-                // Rise past the flat underside before drifting in.
-                if start.y <= attr.hull.ceil_y && start.x.abs() > DREAM_LAND_HULL_BOTTOM_HALF_X {
-                    outcomes.record(simulate_yoshi_double_jump(
-                        start, curve, target_lr, attr, true,
-                    ));
-                }
-                // The jump sinks before it climbs, so keeping it can be better.
-                outcomes.record(simulate_freefall(start, attr, target_lr));
+        // The jump sinks before it climbs, or may not help, so keeping it counts.
+        outcomes.record(simulate_freefall(start, attr, target_lr));
+        if jumps != 1 {
+            continue;
+        }
+        // A fall costs little to simulate, so every frame is tried.
+        for m in air.jump_frames(&mut outcomes, start, target_lr, 1, check) {
+            if done(&outcomes) {
+                break;
             }
-            _ => {
-                let mut m = start;
-                if jumps == 1 {
-                    m.vy = (80.0 * attr.jump_height_mul + attr.jump_height_base)
-                        * attr.jumpaerial_height;
-                    m.vx = target_lr * STICK_TOWARD * attr.jumpaerial_vel_x;
-                }
-                outcomes.record(simulate_freefall(m, attr, target_lr));
+            let Some(curve) = attr.double_jump_dy_curve else {
+                outcomes.record(simulate_freefall(air.jumped(m, target_lr), attr, target_lr));
+                continue;
+            };
+            outcomes.record(simulate_yoshi_double_jump(m, curve, target_lr, attr, false));
+            // Rise past the flat underside before drifting in.
+            if m.y <= attr.hull.ceil_y && m.x.abs() > DREAM_LAND_HULL_BOTTOM_HALF_X {
+                outcomes.record(simulate_yoshi_double_jump(m, curve, target_lr, attr, true));
             }
         }
     }

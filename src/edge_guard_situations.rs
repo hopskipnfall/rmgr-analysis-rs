@@ -71,8 +71,9 @@ pub fn jumps_at_recovery_start(replay: &Replay, port: PortIndex, frame_index: us
     Some(prev.map_or(jumps, |p| jumps.max(p.jumps_remaining)))
 }
 
-/// The finished situations where `edge_guarding_port` guards `recovering_port`, leaving out those
-/// where the recovering player was already dead at entry. Positions are as recorded.
+/// The finished situations where `edge_guarding_port` guards `recovering_port`, leaving out
+/// unresolved ones and those where the recovering player was already dead at entry. Positions are
+/// as recorded.
 #[must_use]
 pub fn find_edge_guard_situations(
     game: &Game<'_>,
@@ -107,6 +108,9 @@ pub fn find_edge_guard_situations(
             continue;
         }
         let Some(start) = open.take() else { continue };
+        if event.unresolved {
+            continue;
+        }
         let Some(entry) = state(start) else { continue };
         // Already dead at entry, or past saving: no edge guard to speak of. A verdict that hinges
         // on the ledge stays, as guarding it is the point.

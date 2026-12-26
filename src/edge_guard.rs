@@ -111,8 +111,8 @@ pub struct EdgeGuardEvent {
     pub kind: EdgeGuardEventKind,
     pub recovering_port: PortIndex,
     pub edge_guarding_port: PortIndex,
-    /// On the event that closes a situation: the match ended in the middle of it with neither
-    /// player losing a stock, so `kind` is only a placeholder. Stats leave the situation out.
+    /// On the event that closes a situation: the match ended before the recovering player's fate
+    /// was known, so `kind` is only a placeholder. Stats leave the situation out.
     #[cfg_attr(
         feature = "serde",
         serde(default, skip_serializing_if = "std::ops::Not::not")
@@ -152,16 +152,12 @@ struct Situation {
     safe_frame_streak: u32,
     has_touched_ground: bool,
     recovering_stocks_at_entry: i8,
-    edge_guarding_stocks_at_entry: i8,
 }
 
 impl Situation {
-    /// How the situation ends on this frame, if it does.
-    fn step(
-        &mut self,
-        recovering: &StateFrame,
-        edge_guarding: &StateFrame,
-    ) -> Option<EdgeGuardEventKind> {
+    /// How the situation ends on this frame, if it does. Only the recovering fighter's fate ends
+    /// it: they can still die after the edge-guarder has.
+    fn step(&mut self, recovering: &StateFrame) -> Option<EdgeGuardEventKind> {
         use EdgeGuardEventKind::{RecoveryFailure, RecoverySuccess};
 
         // The death animation runs for a long time before the stock count drops.
@@ -170,10 +166,7 @@ impl Situation {
         {
             return Some(RecoveryFailure);
         }
-        if is_dead_or_respawning_state(edge_guarding.action_state_id)
-            || edge_guarding.stocks_remaining < self.edge_guarding_stocks_at_entry
-            || is_ledge_grabbed_state(recovering.action_state_id)
-        {
+        if is_ledge_grabbed_state(recovering.action_state_id) {
             return Some(RecoverySuccess);
         }
 
@@ -255,7 +248,7 @@ fn find_events(game: &Game<'_>) -> Vec<EdgeGuardEvent> {
 
         if let Some(open) = &mut situation {
             let recovering = open.recovering;
-            if let Some(kind) = open.step(posts[recovering], posts[1 - recovering]) {
+            if let Some(kind) = open.step(posts[recovering]) {
                 events.push(event(kind, recovering));
                 situation = None;
             }
@@ -288,29 +281,31 @@ fn find_events(game: &Game<'_>) -> Vec<EdgeGuardEvent> {
             safe_frame_streak: 0,
             has_touched_ground: false,
             recovering_stocks_at_entry: posts[recovering].stocks_remaining,
-            edge_guarding_stocks_at_entry: posts[1 - recovering].stocks_remaining,
         });
         events.push(event(EdgeGuardEventKind::SituationEntered, recovering));
     }
 
     // Still open when the replay ends: the recording stops the moment the last stock is lost, so
-    // only the match result says whose it was.
+    // only the match result says whose it was. If the edge-guarder lost, a recovering fighter who
+    // has landed made it back; one still in the air could yet have died.
     if let (Some(open), Some(last)) = (situation, replay.frames.last()) {
         let recovering_port = ports[open.recovering];
         let edge_guarding_port = ports[1 - open.recovering];
         let recovering_eliminated = lost_last_stock(replay, recovering_port);
-        let edge_guarding_eliminated = lost_last_stock(replay, edge_guarding_port);
+        let recovered = !recovering_eliminated
+            && lost_last_stock(replay, edge_guarding_port)
+            && open.has_touched_ground;
         events.push(EdgeGuardEvent {
             frame: last.frame,
             frame_index: replay.frames.len() - 1,
-            kind: if edge_guarding_eliminated && !recovering_eliminated {
+            kind: if recovered {
                 EdgeGuardEventKind::RecoverySuccess
             } else {
                 EdgeGuardEventKind::RecoveryFailure
             },
             recovering_port,
             edge_guarding_port,
-            unresolved: !recovering_eliminated && !edge_guarding_eliminated,
+            unresolved: !recovering_eliminated && !recovered,
         });
     }
 

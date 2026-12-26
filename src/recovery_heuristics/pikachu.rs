@@ -4,7 +4,7 @@ use std::f64::consts::{FRAC_1_SQRT_2, PI};
 use std::sync::LazyLock;
 
 use super::common::*;
-use super::frames::{advance, fall, search_delays, Air, Fall};
+use super::frames::{advance, fall, search_waits, Air, Fall, Helpless};
 use crate::js::{cos, hypot, sin};
 
 const GRAVITY: f64 = 3.0;
@@ -26,6 +26,12 @@ const ANGLE_DIFF_MIN: f64 = (42.0 * PI) / 180.0;
 const VEL_BAK_MUL: f64 = 0.2;
 const END_WINDOW_FRAME: u32 = 9;
 const VEL_Y_DIV: f64 = 9.0;
+/// `SpecialAirHiEnd` physics frames: the 46-frame animation
+/// (`2089_FTPikachuAnimUpSpecialAirEnd.c`) changes status before its last one.
+const END_ANIM_FRAMES: u32 = 45;
+/// Drift after the end window (`ftPikachuSpecialAirHiEndProcPhysics`).
+const END_DRIFT_MUL: f64 = 0.5;
+const FALLSPECIAL_DRIFT: f64 = 0.4;
 // Jump formula constants (`243_PikachuMain.c`).
 const JUMP_HEIGHT_MUL: f64 = 0.67;
 const JUMP_HEIGHT_BASE: f64 = 37.0;
@@ -33,10 +39,10 @@ const JUMPAERIAL_HEIGHT: f64 = 1.0;
 const JUMPAERIAL_VEL_X: f64 = 0.35;
 const ANGLE_STEPS: u32 = 36;
 const MAGNITUDE_SAMPLES: [f64; 3] = [60.0, 70.0, 80.0];
-const MAX_HELPLESS_FALL_FRAMES: u32 = 400;
-const MAX_ACTIVATION_DELAY_FRAMES: u32 = 90;
+/// More than the most the up special can climb.
+const MAX_CLIMB: f64 = 3000.0;
 /// Coarser than the other fighters' steps: each press searches every pair of zips.
-const ACTIVATION_DELAY_STEP: usize = 5;
+const ACTIVATION_DELAY_STEP: u32 = 5;
 
 /// `FTPIKACHU_QUICKATTACK_HALT_ANGLE`, 135 degrees: a zip hitting a surface more steeply than
 /// this ends; shallower, it slides along.
@@ -152,11 +158,33 @@ fn friction_drift_bound(vx: f64) -> f64 {
     (vx * vx) / (2.0 * AIR_FRICTION)
 }
 
+const HELPLESS_SPEED_MAX: f64 = AIR_SPEED_MAX_X * FALLSPECIAL_DRIFT;
+const END_SPEED_MAX: f64 = AIR_SPEED_MAX_X * END_DRIFT_MUL;
+
+/// More than the frames from `(y, vy)` during which an outcome check can still fire.
+fn frames_above_outcome_floor(y: f64, vy: f64) -> f64 {
+    let rising = vy.max(0.0);
+    // The end window can lift by up to (VEL_Y_DIV - 1) * vy before gravity takes over.
+    let rise = (VEL_Y_DIV - 1.0) * rising + (rising * rising) / (2.0 * GRAVITY) + rising;
+    let drop = (y + rise + CLIFFCATCH_Y).max(0.0);
+    f64::from(END_WINDOW_FRAME)
+        + (rising / GRAVITY).ceil()
+        + (TVEL_BASE / GRAVITY).ceil()
+        + (drop / TVEL_BASE).ceil()
+        + 1.0
+}
+
+/// More than the end window, end animation and a steered helpless fall can carry.
+fn tail_drift_bound(m: Motion) -> f64 {
+    friction_drift_bound(m.vx) + END_SPEED_MAX * frames_above_outcome_floor(m.y, m.vy)
+}
+
 fn outcome_still_reachable(x: f64, drift_budget: f64) -> bool {
     x.abs() - drift_budget - PRUNE_MARGIN <= OUTCOME_ABS_X_MAX
 }
 
-/// What follows a zip: the end window, with its second zip if unused, then the helpless fall.
+/// What follows a zip: the end window, with its second zip if unused, the rest of the end
+/// animation, then the helpless fall.
 fn simulate_end_and_beyond(
     mut m: Motion,
     first_zip_angle: f64,
@@ -167,7 +195,7 @@ fn simulate_end_and_beyond(
     m.vx *= VEL_BAK_MUL;
     m.vy *= VEL_BAK_MUL;
 
-    if used_second_zip && !outcome_still_reachable(m.x, friction_drift_bound(m.vx)) {
+    if used_second_zip && !outcome_still_reachable(m.x, tail_drift_bound(m)) {
         return outcomes;
     }
 
@@ -195,8 +223,9 @@ fn simulate_end_and_beyond(
                 break;
             }
             let test_angle = aim.angle.radians();
-            let raw_diff = ((test_angle - first_zip_angle + PI) % (2.0 * PI)) - PI;
-            if raw_diff.abs() <= ANGLE_DIFF_MIN {
+            // The unsigned angle between the two sticks, as `syVectorAngleDiff3D` gives it.
+            let turn = (test_angle - first_zip_angle).abs() % (2.0 * PI);
+            if turn.min(2.0 * PI - turn) <= ANGLE_DIFF_MIN {
                 continue;
             }
             match simulate_zip(m.x, m.y, aim, true) {
@@ -215,24 +244,58 @@ fn simulate_end_and_beyond(
     }
 
     // Also not re-aiming at all.
-    if !outcome_still_reachable(m.x, friction_drift_bound(m.vx)) {
+    if !outcome_still_reachable(m.x, tail_drift_bound(m)) {
         return outcomes;
     }
-    for _ in 0..MAX_HELPLESS_FALL_FRAMES {
-        if m.vy <= 0.0 && m.y < -CLIFFCATCH_Y {
+    // The rest of the end animation can be steered too, and the stick may change again once
+    // helpless.
+    for end_stick in HELPLESS_STICKS {
+        if outcomes.can_reach_ledge && outcomes.can_reach_stage {
             break;
         }
-        m.vy = apply_gravity(m.vy, GRAVITY, TVEL_BASE);
-        m.vx = apply_friction(m.vx, AIR_FRICTION);
-        if let (Some(outcome), _) = advance(&mut m, &HULL_PIKACHU, check) {
-            outcomes.record(Some(outcome));
-            break;
-        }
-        if m.y < DEATH_Y {
-            break;
-        }
+        simulate_end_tail(&mut outcomes, m, end_stick);
     }
     outcomes
+}
+
+/// The end animation after the re-aim window with `end_stick` held, then every helpless fall.
+fn simulate_end_tail(outcomes: &mut RecoveryOutcomes, mut m: Motion, end_stick: f64) {
+    for _ in END_WINDOW_FRAME..END_ANIM_FRAMES {
+        if m.vy <= 0.0 && m.y < -CLIFFCATCH_Y {
+            return;
+        }
+        m.vy = apply_gravity(m.vy, GRAVITY, TVEL_BASE);
+        m.vx = clamp_air_vel_x_stick_range(
+            m.vx,
+            end_stick,
+            AIR_ACCEL * END_DRIFT_MUL,
+            END_SPEED_MAX,
+            AIR_FRICTION,
+        );
+        if let (Some(outcome), _) = advance(&mut m, &HULL_PIKACHU, check) {
+            outcomes.record(Some(outcome));
+            return;
+        }
+        if m.y < DEATH_Y {
+            return;
+        }
+    }
+    m.vx = clamp_magnitude(m.vx, HELPLESS_SPEED_MAX);
+    let helpless = Helpless {
+        gravity: GRAVITY,
+        tvel: TVEL_BASE,
+        accel: AIR_ACCEL,
+        cap: HELPLESS_SPEED_MAX,
+        friction: AIR_FRICTION,
+        cliffcatch_y: CLIFFCATCH_Y,
+        hull: &HULL_PIKACHU,
+    };
+    for stick_x in HELPLESS_STICKS {
+        if outcomes.can_reach_ledge && outcomes.can_reach_stage {
+            break;
+        }
+        outcomes.record(helpless.reaches(m, stick_x, check));
+    }
 }
 
 /// The usual double Quick Attack, a 45 degree zip and then a level one, tried before the full
@@ -313,15 +376,16 @@ pub(super) fn recovery_outcomes(start: Motion, jumps: u8) -> RecoveryOutcomes {
         jump_vel_x: JUMPAERIAL_VEL_X,
         jump_vy: (80.0 * JUMP_HEIGHT_MUL + JUMP_HEIGHT_BASE) * JUMPAERIAL_HEIGHT,
         hull: &HULL_PIKACHU,
+        floor_y: -CLIFFCATCH_Y - MAX_CLIMB,
     };
-    search_delays(
+    search_waits(
         &mut outcomes,
         start,
         jumps,
         &air,
-        (0..=MAX_ACTIVATION_DELAY_FRAMES).step_by(ACTIVATION_DELAY_STEP),
+        ACTIVATION_DELAY_STEP,
         |_, prev_x, prev_y, x, y| check(prev_x, prev_y, x, y),
-        |outcomes, m, _| try_activation(outcomes, m.x, m.y),
+        |outcomes, m, _, _| try_activation(outcomes, m.x, m.y),
     );
     outcomes
 }
@@ -333,6 +397,16 @@ mod tests {
     use serde_json::Value;
 
     use super::*;
+
+    #[test]
+    fn quick_attack_from_high_up_reaches_the_ledge_only_from_close_enough() {
+        // -10080 would need a second zip at too small a turn.
+        for (x, ledge) in [(-12400.0, false), (-10080.0, false), (-9800.0, true)] {
+            let mut outcomes = RecoveryOutcomes::default();
+            try_activation(&mut outcomes, x, 6886.0);
+            assert_eq!(outcomes.can_reach_ledge, ledge, "{x}");
+        }
+    }
 
     #[test]
     fn matches_the_recorded_outcomes() {

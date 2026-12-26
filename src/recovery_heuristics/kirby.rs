@@ -17,7 +17,7 @@ const CLIFFCATCH_Y: f64 = 400.0;
 const LAST_JUMP_VEL_Y: f64 = 40.0;
 const JUMPAERIAL_VEL_X: f64 = 0.45;
 const FINAL_CUTTER_AIR_ACCEL_MUL: f64 = 0.5;
-const MAX_DELAY_FRAMES: i64 = 200;
+const MAX_DELAY_FRAMES: i64 = super::frames::MAX_FALL_FRAMES as i64;
 const PRE_JUMP_DELAY_STEP: i64 = 10;
 
 /// The `dy` of each frame of the aerial Final Cutter: the TransN track of

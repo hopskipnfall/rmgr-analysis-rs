@@ -1,13 +1,14 @@
 //! Donkey Kong's Spinning Kong.
 
 use super::common::*;
-use super::frames::{fall, Fall};
+use super::frames::{fall, Air, Fall, Helpless, PRE_JUMP_STEP};
 
 const GRAVITY: f64 = 3.0;
 const TVEL_BASE: f64 = 56.0;
 /// Air control before the press.
 const AIR_ACCEL: f64 = 0.025;
 const AIR_SPEED_MAX_X: f64 = 30.0;
+const AIR_FRICTION: f64 = 0.3;
 const CLIFFCATCH_X: f64 = 500.0;
 const CLIFFCATCH_Y: f64 = 600.0;
 const SPINNINGKONG_AIR_VEL_Y: f64 = 20.3;
@@ -19,9 +20,11 @@ const SPINNINGKONG_START_GRAVITY_MUL: f64 = 0.07;
 const SPINNINGKONG_END_GRAVITY_MUL: f64 = 1.0;
 const SPINNINGKONG_FALLSPECIAL_DRIFT: f64 = 1.0;
 const GRAVITY_SWITCH_FRAME: u32 = 57;
-const MOVE_DURATION_FRAMES: u32 = 73;
-/// The launch overwrites `vy`, so waiting can keep height that pressing at once would discard.
-const MAX_DELAY_FRAMES: u32 = 90;
+/// The 100-frame animation (`941_FTDonkeyAnimSpinningKongAir.c`) changes status before its last
+/// physics step. The hitbox script ends at 73, but the move's physics carry on.
+const MOVE_DURATION_FRAMES: u32 = 99;
+/// More than the most Spinning Kong can climb.
+const MAX_CLIMB: f64 = 1000.0;
 // Jump formula constants (`213_DonkeyMain.c`).
 const JUMP_HEIGHT_MUL: f64 = 0.47;
 const JUMP_HEIGHT_BASE: f64 = 55.0;
@@ -152,11 +155,6 @@ fn simulate_spinning_kong(
             SPINNINGKONG_AIR_VEL_MAX,
             MOVE_DURATION_FRAMES - duration_early,
         ),
-        (
-            GRAVITY,
-            SPINNINGKONG_AIR_VEL_MAX * SPINNINGKONG_FALLSPECIAL_DRIFT,
-            MAX_HELPLESS_FRAMES,
-        ),
     ];
     for (gravity, speed_max, frames) in phases {
         if frames == 0 {
@@ -175,7 +173,19 @@ fn simulate_spinning_kong(
             Fall::Alive(end) => m = end,
         }
     }
-    None
+    // Frame by frame: the stick, its clamp and then friction don't make one velocity ramp.
+    let helpless = Helpless {
+        gravity: GRAVITY,
+        tvel: TVEL_BASE,
+        accel: AIR_ACCEL,
+        cap: AIR_SPEED_MAX_X * SPINNINGKONG_FALLSPECIAL_DRIFT,
+        friction: AIR_FRICTION,
+        cliffcatch_y: CLIFFCATCH_Y,
+        hull: &HULL_HEAVY,
+    };
+    helpless.reaches(m, target_lr * STICK_TOWARD, |prev_x, prev_y, x, y| {
+        outcome_this_frame(prev_x, prev_y, x, y, CLIFFCATCH_X, CLIFFCATCH_Y)
+    })
 }
 
 pub(super) fn recovery_outcomes(start: Motion, jumps: u8, jp: bool) -> RecoveryOutcomes {
@@ -184,33 +194,58 @@ pub(super) fn recovery_outcomes(start: Motion, jumps: u8, jp: bool) -> RecoveryO
     } else {
         SPINNINGKONG_AIR_VEL_Y
     };
+    let air = Air {
+        gravity: GRAVITY,
+        tvel: TVEL_BASE,
+        accel: AIR_ACCEL,
+        speed_max: AIR_SPEED_MAX_X,
+        jump_vel_x: JUMPAERIAL_VEL_X,
+        jump_vy: (80.0 * JUMP_HEIGHT_MUL + JUMP_HEIGHT_BASE) * JUMPAERIAL_HEIGHT,
+        hull: &HULL_HEAVY,
+        floor_y: -CLIFFCATCH_Y - MAX_CLIMB,
+    };
+    let check = |_, prev_x, prev_y, x, y| {
+        outcome_this_frame(prev_x, prev_y, x, y, CLIFFCATCH_X, CLIFFCATCH_Y)
+    };
     let mut outcomes = RecoveryOutcomes::default();
+    let done = |o: &RecoveryOutcomes| o.can_reach_ledge && o.can_reach_stage;
     for target_lr in [1.0, -1.0] {
-        if outcomes.can_reach_ledge && outcomes.can_reach_stage {
+        if done(&outcomes) {
             break;
         }
-        let mut jumped = start;
-        if jumps == 1 {
-            jumped.vx = target_lr * STICK_TOWARD * JUMPAERIAL_VEL_X;
-            jumped.vy = (80.0 * JUMP_HEIGHT_MUL + JUMP_HEIGHT_BASE) * JUMPAERIAL_HEIGHT;
-        }
-        for delay in 0..=MAX_DELAY_FRAMES {
-            if outcomes.can_reach_ledge && outcomes.can_reach_stage {
-                break;
+        let roots = if jumps == 1 {
+            let frames = air.jump_frames(&mut outcomes, start, target_lr, PRE_JUMP_STEP, check);
+            frames
+                .into_iter()
+                .map(|m| air.jumped(m, target_lr))
+                .collect()
+        } else {
+            vec![start]
+        };
+        for root in roots {
+            for delay in 0.. {
+                if done(&outcomes) {
+                    break;
+                }
+                let waited =
+                    evaluate_dk_phase(root, GRAVITY, target_lr, AIR_ACCEL, AIR_SPEED_MAX_X, delay);
+                let m = match waited {
+                    Fall::Reached(outcome) => {
+                        outcomes.record(Some(outcome));
+                        break;
+                    }
+                    Fall::Died => break,
+                    Fall::Alive(m) => m,
+                };
+                outcomes.record(simulate_spinning_kong(
+                    m,
+                    target_lr,
+                    spinning_kong_air_vel_y,
+                ));
+                if m.vy <= 0.0 && m.y < air.floor_y {
+                    break;
+                }
             }
-            let waited = evaluate_dk_phase(
-                jumped,
-                GRAVITY,
-                target_lr,
-                AIR_ACCEL,
-                AIR_SPEED_MAX_X,
-                delay,
-            );
-            outcomes.record(match waited {
-                Fall::Reached(outcome) => Some(outcome),
-                Fall::Died => None,
-                Fall::Alive(m) => simulate_spinning_kong(m, target_lr, spinning_kong_air_vel_y),
-            });
         }
     }
     outcomes

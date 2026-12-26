@@ -332,3 +332,85 @@ pub fn classify(input: &RecoveryInput) -> Option<RecoveryVerdict> {
         _ => return None,
     })
 }
+
+#[cfg(test)]
+mod recovery_tests {
+    use super::*;
+
+    fn samus(x: f64, y: f64, vx: f64) -> Option<RecoveryVerdict> {
+        classify(&RecoveryInput {
+            character_id: 3,
+            x,
+            y,
+            vx,
+            vy: -42.0,
+            jumps_remaining: 1,
+            action_state_id: 0x1a,
+            facing_direction: if x > 0.0 { -1 } else { 1 },
+            platforms: true,
+        })
+    }
+
+    #[test]
+    fn samus_bombs_carry_her_farther_than_falling() {
+        // Both from real games, recovered with a Bomb and then Screw Attack.
+        assert_ne!(samus(8301.0, 3711.0, -2.1), Some(RecoveryVerdict::Dead));
+        assert_ne!(samus(-7765.0, 2523.0, 2.0), Some(RecoveryVerdict::Dead));
+        // Only the ledge is in reach of a plain fall.
+        assert_eq!(
+            classify(&RecoveryInput {
+                character_id: 3,
+                x: -5460.0,
+                y: 1557.0,
+                vx: 0.0,
+                vy: -10.0,
+                jumps_remaining: 0,
+                action_state_id: 0x1a,
+                facing_direction: 1,
+                platforms: true,
+            }),
+            Some(RecoveryVerdict::ReachesStage)
+        );
+    }
+
+    #[test]
+    fn fox_passes_the_ledge_while_charging_and_can_dash_on_to_the_stage() {
+        assert_eq!(
+            classify(&RecoveryInput {
+                character_id: 1,
+                x: -2547.0,
+                y: -319.0,
+                vx: 0.0,
+                vy: 0.0,
+                jumps_remaining: 0,
+                action_state_id: 0x1a,
+                facing_direction: 1,
+                platforms: true,
+            }),
+            Some(RecoveryVerdict::ReachesStage)
+        );
+    }
+
+    #[test]
+    fn falcon_cannot_catch_the_ledge_early_in_the_dive_s_descent() {
+        assert_eq!(
+            classify(&RecoveryInput {
+                character_id: 7,
+                x: -3637.0,
+                y: -1766.0,
+                vx: 0.0,
+                vy: 0.0,
+                jumps_remaining: 0,
+                action_state_id: 0x1a,
+                facing_direction: 1,
+                platforms: true,
+            }),
+            Some(RecoveryVerdict::Dead)
+        );
+    }
+
+    #[test]
+    fn samus_falls_for_longer_than_90_frames_before_she_has_to_act() {
+        assert_ne!(samus(8220.0, 3408.0, -2.1), Some(RecoveryVerdict::Dead));
+    }
+}

@@ -293,6 +293,7 @@ fn scan_combos(game: &Game<'_>, min_hits: u32) -> Vec<Combo> {
                     // death is a kill at once, whatever happens in between.
                     let hopeless = situation_at_combo_end(situations, victim_port, i, |s| {
                         s.category == SituationCategory::Hopeless
+                            && !s.unresolved
                             && s.resolution_kind == EdgeGuardEventKind::RecoveryFailure
                     });
                     if let Some(situation) = hopeless {

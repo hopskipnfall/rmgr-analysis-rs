@@ -1,7 +1,7 @@
 //! Link's Spin Attack.
 
 use super::common::*;
-use super::frames::{advance, fall, search_delays, Air, Fall};
+use super::frames::{advance, search_waits, Air, Helpless};
 
 struct Attr {
     gravity: f64,
@@ -30,8 +30,11 @@ const SPINATTACK_AIR_DRIFT_MUL: f64 = 0.5;
 /// Gravity is full from the motion script's `SetFlag1`, at animation frame 12
 /// (`224_LinkMainMotion.c`).
 const SPINATTACK_GRAVITY_SWITCH_FRAME: u32 = 12;
-const SPINATTACK_DURATION_FRAMES: u32 = 161;
-const MAX_DELAY_FRAMES: u32 = 90;
+/// `SpecialAirHi` frames before `FallSpecial`: the 100-frame animation
+/// (`1250_FTLinkAnimUpSpecialAir.c`) changes status before its last physics step.
+const SPINATTACK_DURATION_FRAMES: u32 = 99;
+/// More than the most the up special can climb.
+const MAX_CLIMB: f64 = 1600.0;
 // Jump formula constants (`225_LinkMain.c`).
 const JUMP_HEIGHT_MUL: f64 = 0.7;
 const JUMP_HEIGHT_BASE: f64 = 36.0;
@@ -86,26 +89,17 @@ fn simulate_up_b(mut m: Motion, target_lr: f64, attr: &Attr) -> Option<Outcome> 
             return Some(outcome);
         }
     }
-    let helpless = fall(
-        m,
-        MAX_HELPLESS_FRAMES,
-        attr.gravity,
-        TVEL_BASE,
-        |vx| {
-            clamp_air_vel_x(
-                vx,
-                stick_x,
-                AIR_ACCEL * attr.fallspecial_drift,
-                AIR_SPEED_MAX_X,
-            )
-        },
-        &HULL_MEDIUM,
-        check,
-    );
-    match helpless {
-        Fall::Reached(outcome) => Some(outcome),
-        _ => None,
-    }
+    let helpless = Helpless {
+        gravity: attr.gravity,
+        tvel: TVEL_BASE,
+        accel: AIR_ACCEL,
+        cap: AIR_SPEED_MAX_X * attr.fallspecial_drift,
+        // Link has no air friction.
+        friction: 0.0,
+        cliffcatch_y: CLIFFCATCH_Y,
+        hull: &HULL_MEDIUM,
+    };
+    helpless.reaches(m, stick_x, check)
 }
 
 pub(super) fn recovery_outcomes(start: Motion, jumps: u8, jp: bool) -> RecoveryOutcomes {
@@ -118,16 +112,39 @@ pub(super) fn recovery_outcomes(start: Motion, jumps: u8, jp: bool) -> RecoveryO
         jump_vel_x: JUMPAERIAL_VEL_X,
         jump_vy: (80.0 * JUMP_HEIGHT_MUL + JUMP_HEIGHT_BASE) * JUMPAERIAL_HEIGHT,
         hull: &HULL_MEDIUM,
+        floor_y: -CLIFFCATCH_Y - MAX_CLIMB,
     };
     let mut outcomes = RecoveryOutcomes::default();
-    search_delays(
+    search_waits(
         &mut outcomes,
         start,
         jumps,
         &air,
-        0..=MAX_DELAY_FRAMES,
+        1,
         link_outcome_this_frame,
-        |outcomes, m, target_lr| outcomes.record(simulate_up_b(m, target_lr, attr)),
+        |outcomes, m, target_lr, _| outcomes.record(simulate_up_b(m, target_lr, attr)),
     );
     outcomes
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_spin_attack_ends_after_99_frames_into_a_slow_drift() {
+        let reached = |x, y, attr| {
+            let start = Motion {
+                x,
+                y,
+                vx: 0.0,
+                vy: 0.0,
+            };
+            simulate_up_b(start, 1.0, attr)
+        };
+        assert_eq!(reached(-5750.0, 3000.0, &US), None);
+        assert_eq!(reached(-6500.0, 6886.0, &US), Some(Outcome::Ledge));
+        assert_eq!(reached(-5875.0, 3000.0, &JP), None);
+        assert_eq!(reached(-7000.0, 6886.0, &JP), Some(Outcome::Ledge));
+    }
 }

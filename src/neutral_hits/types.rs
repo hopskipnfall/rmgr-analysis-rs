@@ -157,7 +157,7 @@ pub struct NeutralHitEvent {
     pub damage_taken_during_advantage: u32,
     pub converted_to_edge_guard: bool,
     pub converted_to_ledge_trap: bool,
-    /// A stock was lost, by either player.
+    /// The attacker took the victim's stock. False when the attacker is the one who lost a stock.
     pub converted_to_kill: bool,
     pub outcome: NeutralInteractionOutcome,
     pub opening_end_frame_index: usize,
