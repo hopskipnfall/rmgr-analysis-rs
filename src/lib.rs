@@ -24,6 +24,7 @@ mod egg_events;
 mod game;
 mod game_stats;
 mod held_items;
+mod item_holders;
 mod js;
 mod ledge_grab;
 mod ledge_grab_range;
@@ -73,6 +74,7 @@ pub use game_stats::{
     Counters, KillComboSummary, OpeningMoveCounts, OpeningReasonCounts, RawCounters, StageCounters,
     ZCancelCounters,
 };
+pub use item_holders::assign_item_holders;
 pub use match_details::{describe_match, MatchDetails, MatchPlayer};
 pub use match_format::{format_for, MatchFormat, RomRegion, Rules};
 pub use match_timeline::AdvantageSpan;

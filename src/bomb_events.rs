@@ -3,6 +3,7 @@
 use rmgr::{is_item_held, ITKind, ItemLinkId, Replay, WPKind};
 
 use crate::held_items::get_item_world_position;
+use crate::item_holders::assign_item_holders;
 use crate::stage_geometry::{stage_blast_zone, BlastZoneSpec, DREAM_LAND_BLAST_ZONE};
 
 /// Samus's Charge Shot render scale at full charge: `gfx_size` 700 / 30.
@@ -68,6 +69,7 @@ struct ActiveBomb {
 /// Every bomb that disappeared within the stage, at its last known position.
 #[must_use]
 pub fn extract_bomb_explosions(replay: &Replay) -> Vec<BombExplosionEvent> {
+    let replay = assign_item_holders(replay);
     let mut explosions = Vec::new();
     // In the order first seen, which is the order of same-frame explosions.
     let mut active: Vec<ActiveBomb> = Vec::new();

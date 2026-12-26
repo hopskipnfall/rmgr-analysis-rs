@@ -85,6 +85,11 @@ impl Call {
             .unwrap_or_else(|| panic!("{}: argument {arg} is not a replay", self.name))
     }
 
+    /// The argument if it came with its frames.
+    pub fn whole_replay(&self, arg: usize) -> Option<&Replay> {
+        self.replays.get(&arg).map(Arc::as_ref)
+    }
+
     /// `None` if absent or null.
     pub fn arg(&self, arg: usize) -> Option<&Value> {
         self.args.get(arg).filter(|v| !v.is_null())
@@ -430,6 +435,7 @@ fn mock_replay(mock: &Value) -> Replay {
         }),
         remix_settings: some("remixSettings").map(complete),
         has_remix_settings: mock["hasRemixSettings"].as_bool().unwrap_or(false),
+        has_item_holder_data: mock["hasItemHolderData"].as_bool().unwrap_or(false),
         match_end: complete(&mock["matchEnd"]),
         match_result: some("matchResult").map(complete),
         ..Replay::default()
