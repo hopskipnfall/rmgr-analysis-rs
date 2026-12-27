@@ -9,6 +9,10 @@
 //! `HIT_GAP` frames apart. A window of `WINDOW` frames is "alive" if it holds `EVIDENCE_HITS`
 //! hits. A desync never re-syncs, so the suspect region starts at the last hit of the last alive
 //! window.
+//!
+//! No signal is "good", `SIGNS_FOR_DESYNC` or more signs is "desync", and fewer is "possible".
+//! `UnprovokedDeath` and `DoubleDeath` count as one sign, since they are often the same moment:
+//! both players dying close together.
 
 use std::collections::{BTreeSet, HashMap};
 
@@ -33,6 +37,8 @@ const SHARE_MIN_DEATHS: usize = 4;
 const SHARE_LOW: f64 = 0.75;
 const REDEATH_FRAMES: usize = 300;
 const DOUBLE_DEATH_FRAMES: usize = 300;
+/// Fewer signs than this, but at least one, is only a possible desync.
+const SIGNS_FOR_DESYNC: usize = 2;
 
 /// Matches shorter than this (30 s) were not validated; no verdict is given.
 pub const DESYNC_MIN_FRAMES: usize = 1800;
@@ -58,7 +64,11 @@ pub enum DesyncSignal {
 #[cfg_attr(feature = "serde", derive(serde::Serialize, serde::Deserialize))]
 #[cfg_attr(feature = "serde", serde(rename_all = "lowercase"))]
 pub enum DesyncVerdict {
+    /// No signs.
     Good,
+    /// One sign, which is usually just odd play, such as a missed edge guard.
+    Possible,
+    /// Two or more signs.
     Desync,
 }
 
@@ -306,10 +316,16 @@ pub(crate) fn analyse_desync(m: &DesyncEvents) -> DesyncAnalysis {
     }
     signals.remove(&DesyncSignal::DriftingApart);
 
-    let verdict = if signals.is_empty() {
-        DesyncVerdict::Good
-    } else {
+    // A double death counts as the same sign as an unprovoked one.
+    let same_sign = signals.contains(&DesyncSignal::UnprovokedDeath)
+        && signals.contains(&DesyncSignal::DoubleDeath);
+    let signs = signals.len() - usize::from(same_sign);
+    let verdict = if signs >= SIGNS_FOR_DESYNC {
         DesyncVerdict::Desync
+    } else if signs > 0 {
+        DesyncVerdict::Possible
+    } else {
+        DesyncVerdict::Good
     };
     DesyncAnalysis {
         verdict,
